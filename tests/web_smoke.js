@@ -1,0 +1,75 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Tests the phone and Windows app on a hidden display: electron tests/web_smoke.js
+// Speech is replaced by a list, and all sound is muted.
+const { app, BrowserWindow } = require("electron");
+const fs = require("fs"), os = require("os"), path = require("path");
+app.commandLine.appendSwitch("mute-audio");
+app.setPath("userData", fs.mkdtempSync(path.join(os.tmpdir(), "toon-")));
+app.whenReady().then(async () => {
+  const win = new BrowserWindow({ width: 420, height: 860, show: false });
+  const errors = [];
+  win.webContents.on("console-message", (e, level, message) => { const m = e.message || message, l = e.level !== undefined ? e.level : level; if (l === "error" || l === 3 || l === "warning" || l === 2) errors.push(m); });
+  let out;
+  try {
+    await win.loadFile(path.join(__dirname, "..", "www", "index.html"));
+    out = await win.webContents.executeJavaScript(`(async () => {
+      const tick = ms => new Promise(r => setTimeout(r, ms));
+      const btns = () => [...document.querySelectorAll("#main button")];
+      const go = t => { const b = btns().find(b => b.textContent === t) || btns().find(b => b.textContent.startsWith(t)); if (!b) throw new Error("no button " + t + " on " + document.title); b.click(); };
+      const ok = (c, m) => { if (!c) throw new Error(m); };
+      const said = []; window.speechSynthesis.speak = u => said.push(u.text); window.speechSynthesis.cancel = () => {};
+      const saved = () => JSON.parse(localStorage.getItem("toonschool"));
+      go("New player"); const ins = document.querySelectorAll("#main input"); ins[0].value = "Sam"; ins[1].value = ins[2].value = "pw1"; go("Make my player"); await tick(300);
+      ok(document.title.startsWith("Sam's School"), "signed in: " + document.title);
+      go("Sign out"); go("Sam"); document.querySelector("#main input").value = "wrong"; go("Sign in"); await tick(300);
+      ok(document.title.startsWith("Password"), "wrong password refused");
+      document.querySelector("#main input").value = "pw1"; go("Sign in"); await tick(300);
+      ok(document.title.startsWith("Sam's School"), "signed in again");
+      let quizzes = 0, pairGames = 0, pageSets = 0;
+      for (const s of SUBJECTS) {
+        for (const a of s.activities) {
+          go(s.title); ok(document.title.startsWith(s.title), "subject " + s.title);
+          go(a.title); await tick(50);
+          if (a.type === "quiz" || a.type === "review") {
+            for (let i = 0; i < 10; i++) {
+              const q = round.q;
+              if (q.type === "type") { const t = document.querySelector("#spell"); t.value = q.answerText; go("Check"); }
+              else btns()[q.answer].click();
+              go(i < 9 ? "Next question" : "See my stars"); await tick(10);
+            }
+            ok(document.title.startsWith("All done"), "round done " + a.id); quizzes++;
+          } else if (a.type === "pairs") {
+            const g = pairs;
+            for (let i = 0; i < g.cards.length; i++) { if (g.cards[i].done) continue; const j = g.cards.findIndex((c, x) => x !== i && c.key === g.cards[i].key); document.querySelectorAll(".cards button")[i].click(); document.querySelectorAll(".cards button")[j].click(); }
+            await tick(2500); ok(document.title.startsWith("All done"), "pairs won " + a.id); pairGames++;
+          } else if (a.type === "pages") {
+            for (let k = 0; k < 40 && !document.title.startsWith("All done"); k++) { const n = btns().find(b => b.textContent === "Next page" || b.textContent === "Finish"); n.click(); await tick(5); }
+            ok(document.title.startsWith("All done"), "pages done " + a.id); pageSets++;
+          } else if (a.type === "stories") {
+            for (const st of STORIES) {
+              go(st.title);
+              for (let k = 0; k < 10 && !round; k++) { const n = btns().find(b => b.textContent === "Next page" || b.textContent === "Answer questions"); n.click(); await tick(5); }
+              for (let i = 0; i < 3; i++) { btns()[round.q.answer].click(); go(i < 2 ? "Next question" : "See my stars"); }
+              ok(document.title.startsWith("All done"), "story " + st.id); go("Play again");
+            }
+            go("Back");
+          }
+          if (document.title.startsWith("All done")) go("The school menu"); else go("Back to the school menu");
+        }
+      }
+      const u = saved().users.Sam;
+      ok(u.progress.stars > 50 && u.progress.stickers.length >= 12 && u.progress.stories.length === STORIES.length, "progress saved: " + JSON.stringify(u.progress).slice(0, 200));
+      go("Settings"); const sel = document.querySelector("#s_level"); sel.value = "3"; sel.dispatchEvent(new Event("change")); go("Back");
+      ok(saved().users.Sam.settings.level === 3, "level saved");
+      go("My stars and stickers"); ok(document.body.textContent.includes("Trophies"), "progress page"); go("Back");
+      go("Help"); ok(document.body.textContent.includes("MATCHING PAIRS"), "help"); go("Back");
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); ok(document.title.startsWith("Who is learning"), "escape signs out to the start");
+      for (let k = 0; k < 40 && !buffers["m:title"]; k++) await tick(250);
+      ok(buffers["m:title"] && buffers["m:title"].numberOfChannels === 2 && buffers["m:title"].sampleRate === 48000, "theme tune made in the background, stereo 48 kHz");
+      return "OK: " + quizzes + " quizzes, " + pairGames + " pair games, " + pageSets + " page sets, " + STORIES.length + " stories; stars " + u.progress.stars + ", trophies " + u.progress.trophies.join(", ") + "; " + said.length + " messages spoken";
+    })()`);
+  } catch (e) { out = "FAIL " + e.message; }
+  console.log(out);
+  if (errors.length) console.log("Console problems:\n" + errors.join("\n"));
+  app.exit(out.startsWith("OK") && !errors.length ? 0 : 1);
+});

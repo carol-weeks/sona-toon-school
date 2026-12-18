@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Sona Toon School
+Comment=Learn letters, reading, math and stories with cartoon teachers
+Exec=sona-toon-school
+Icon=org.sona.ToonSchool
+Terminal=false
+Categories=Education;Game;KidsGame;
+Keywords=learn;school;reading;math;kids;stories;accessible;
