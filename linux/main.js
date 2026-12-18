@@ -639,9 +639,12 @@ function selfTest(w) {
   const tf = NS.findSubject("truth"); w.settings.level = 0; w.startQuiz(tf, tf.activities[0]);
   if (!(w.round.q.tf && w.choiceButtons.length === 2)) throw new Error("True or False needs T and F buttons");
   w.answer(w.round.q.answer); if (w.round.score !== 1) throw new Error("T or F answer not counted"); w.settings.level = 2;
-  w.startPairs(s[4], s[4].activities[0]); w.flip(0); w.flip(1);
+  const pairsSub = NS.findSubject("pairs"), manners = NS.findSubject("manners");
+  w.startPairs(pairsSub, pairsSub.activities[0]); w.flip(0); w.flip(1);
+  w.startQuiz(manners, manners.activities[1]); w.answer(w.round.q.answer);
+  w.startPairs(manners, manners.activities[3]); w.startPages(manners, manners.activities[2], manners.activities[2].pages(), 0);
   w.startPages(s[0], s[0].activities[0], s[0].activities[0].pages(), 0);
-  w.storiesPage(s[3], s[3].activities[0]);
+  const stories = NS.findSubject("stories"); w.storiesPage(stories, stories.activities[0]);
   w.progressPage(); w.settingsPage(); w.helpPage(() => {}); w.signInPage(); w.newProfilePage();
   print("SELFTEST OK " + NS.SUBJECTS.length + " subjects");
   w.quit();

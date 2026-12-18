@@ -18,6 +18,8 @@ Settings, or with F3 and F4.
   Smaller, Number Match Pairs.
 - Story Time, with Patch and Button the rag dolls. Twelve stories, each
   followed by three questions, and twelve nursery rhymes with Mother Goose.
+- Manners and Kindness, with the Tin Man. Magic Words, Kind or Unkind, Manners
+  Lessons (ten short lessons read aloud) and Manners Match pairs.
 - Matching Pairs, with Button. Animal Friends, Big and Little Letters, Rhyme
   Time and Opposites.
 - Rhymes, with Mother Goose. Find the Rhyme, Finish the Rhyme.
@@ -40,8 +42,8 @@ animal sounds, counting to 3, day and night, and simple true or false.
 
 Biscuit, Patch, Button, Pip, Jasper, Hubert and Zuzu are new cartoon friends
 made for this game. Mother Goose, Peter Rabbit (Beatrix Potter, 1902), Alice and
-the White Rabbit (Lewis Carroll, 1865), Dorothy and the Scarecrow (L. Frank
-Baum, 1900) and Pinocchio (Carlo Collodi, 1883) come from old books that are in
+the White Rabbit (Lewis Carroll, 1865), Dorothy, the Scarecrow and the Tin Man
+(L. Frank Baum, 1900) and Pinocchio (Carlo Collodi, 1883) come from old books that are in
 the public domain. They are drawn and written fresh for this game, from the
 books, not from any film or cartoon. No company's cartoon characters are used.
 The stories with the new cast are new. The classic tales are short retellings,
