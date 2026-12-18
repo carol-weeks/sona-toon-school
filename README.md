@@ -26,6 +26,8 @@ Settings, or with F3 and F4.
   lower with Left and Right, record (F5), play back (F6) and note names (F7).
   Free Play, Learn a Song (seven old public domain songs, key by key), Copy
   the Note (higher or lower hints) and Music Facts.
+  On a phone or touch screen, tap any key on the keyboard picture, or swipe
+  across the keys to play each one; a mouse works the same way on Linux.
 - Letters and Sounds, with Pip the Songbird. Learn the ABCs, Find the Letter,
   Letter Sounds, ABC Order, and Pip's Music Ears (count beats, high or low).
 - Reading and Spelling, with Biscuit the Mystery Pup. Mystery Words, Spelling

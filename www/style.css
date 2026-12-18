@@ -44,3 +44,4 @@ body.arcading #pic, body.piano #pic { display: none; }
 .mckeys { display: grid; grid-template-columns: repeat(auto-fit, minmax(54px, 1fr)); gap: 6px; margin: 8px 0; }
 .mckeys button { margin: 0; min-height: 90px; text-align: center; padding: 6px 2px; }
 .mckeys button.black { background: #2b2440; color: #fff; }
+#mccanvas { touch-action: none; user-select: none; -webkit-user-select: none; }

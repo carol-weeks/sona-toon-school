@@ -21,7 +21,7 @@ const WWW = GLib.getenv("SONA_TOON_WWW") || GLib.build_filenamev([HERE, "..", "w
 function readText(path) { const [, bytes] = GLib.file_get_contents(path); return new TextDecoder().decode(bytes); }
 const NS = (0, eval)(["school.js", "stories.js", "sounds.js", "draw.js", "arcade.js", "music.js"].map(f => readText(GLib.build_filenamev([WWW, f]))).join("\n;\n") +
   "\n;({ VERSION, LEVELS, CAST, SUBJECTS, STORIES, PAIR_SETS, makeRng, newRound, storyRound, nextQuestion, answerQuestion, roundStars, roundSummary, newPairs, flipCard, hideMiss, cardName, pairsStars," +
-  " newProgress, fixProgress, recordResult, progressText, findSubject, findActivity, teacherOf, SK, drawScene, drawWordPic, HELP_TEXT, ARCADE, newArcade, arcadeStart, arcadeTick, arcadeKey, arcadeButtons, arcadeDraw, arcadeStatus, MC_SONGS, MC_INSTRUMENTS, MC_SCREEN_KEYS, mcKeyInfo, mcKeyName, newMusicClass, mcStart, mcKey, mcTick, mcDraw, mcStatus })");
+  " newProgress, fixProgress, recordResult, progressText, findSubject, findActivity, teacherOf, SK, drawScene, drawWordPic, HELP_TEXT, ARCADE, newArcade, arcadeStart, arcadeTick, arcadeKey, arcadeButtons, arcadeDraw, arcadeStatus, MC_SONGS, MC_INSTRUMENTS, MC_SCREEN_KEYS, mcKeyInfo, mcKeyName, newMusicClass, mcStart, mcKey, mcTick, mcDraw, mcStatus, mcKeyAt })");
 const VERSION = NS.VERSION;
 // Tests set SONA_TOON_SILENT so the app never speaks or plays sound.
 const SILENT = !!GLib.getenv("SONA_TOON_SILENT");
@@ -537,6 +537,12 @@ class Win {
     this.audio.music(null);
     const da = new Gtk.DrawingArea({ height_request: 300, hexpand: true, can_focus: true });
     this.name(da, "Keyboard instrument. Press letter, number and symbol keys to play.");
+    // Click or touch a key to play it; drag across the keys to play each one.
+    da.add_events(Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.BUTTON_RELEASE_MASK | Gdk.EventMask.BUTTON1_MOTION_MASK);
+    let dragKey = null;
+    da.connect("button-press-event", (_w, ev) => { const [, x, y] = ev.get_coords(); dragKey = NS.mcKeyAt(g, x, y); if (dragKey) this.mcPress(dragKey); da.grab_focus(); return true; });
+    da.connect("motion-notify-event", (_w, ev) => { if (!dragKey) return false; const [, x, y] = ev.get_coords(), k = NS.mcKeyAt(g, x, y); if (k && k !== dragKey) { dragKey = k; this.mcPress(k); } return true; });
+    da.connect("button-release-event", () => { dragKey = null; return true; });
     da.connect("draw", (_w, cr) => { if (this.mc === g) NS.mcDraw(g, cairoPen(cr), da.get_allocated_width(), da.get_allocated_height(), this.settings.contrast); cr.$dispose(); return false; });
     const row = new Gtk.Box({ spacing: 8 });
     this.mcInst = this.button("Instrument: Piano", () => this.mcAction("down"), "Up and Down keys");

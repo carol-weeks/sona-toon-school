@@ -7,7 +7,7 @@
 // L. Frank Baum, Carlo Collodi, Mother Goose). No company's cartoon characters
 // are used.
 "use strict";
-var VERSION = "1.5.0";
+var VERSION = "1.5.1";
 
 // Level 0 is for babies and toddlers: two big choices and very simple ideas.
 // The other levels use the lesson makers below, which count their own levels
@@ -980,6 +980,9 @@ The number row plays drums and fun sounds. Up and Down change the instrument:
 piano, xylophone, flute, guitar, organ or robot synth. Left and Right change
 how high or low. F5 records, F6 plays back, F7 says note names. Space hears
 the note again in Copy the Note. In Learn a Song, Melody Mouse says each key.
+On a phone or a touch screen, tap any key on the keyboard picture to play
+it, or slide your finger across the keys to play each one. With TalkBack,
+use the piano buttons below the picture, or double tap and hold, then slide.
 
 LEARNING ARCADE
 Five learning games: Answer Catch, Balloon Pop, Stepping Stones, True or False

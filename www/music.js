@@ -162,6 +162,18 @@ function mcKey(g, k, now) {
   ev.push(mcSay(g.target > info.midi ? "Higher!" : "Lower!", true));
   return ev;
 }
+// Which key is at this spot of the picture (for taps, swipes and the mouse)?
+// A spot between keys gives the nearest key, so every touch plays a sound.
+function mcKeyAt(g, x, y) {
+  if (!g.rects || !g.rects.length) return null;
+  let best = null, bd = Infinity;
+  for (const r of g.rects) {
+    if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return r.k;
+    const dx = x - (r.x + r.w / 2), dy = y - (r.y + r.h / 2), d = dx * dx + dy * dy;
+    if (d < bd) { bd = d; best = r.k; }
+  }
+  return best;
+}
 function mcTick(g, dt) { for (const k in g.lit) { g.lit[k] -= dt; if (g.lit[k] <= 0) delete g.lit[k]; } }
 function mcStatus(g) {
   const inst = MC_INSTRUMENTS[g.instIx][1];
@@ -178,11 +190,13 @@ function mcDraw(g, p, w, h, contrast) {
   p.text(MC_INSTRUMENTS[g.instIx][1] + (g.mode === "free" ? ", " + MC_OCTAVES[g.octave + 1] + " notes" + (g.recording ? ", recording" : "") : g.mode === "song" ? ": " + g.song.title : ": copy the note"), 14, 26, 18, ink, "left");
   const rows = [["1234567890", 0.62], ["qwertyuiop[]", 0.35], ["asdfghjkl;'", 0.12], ["zxcvbnm,.", 0.25]];
   const kw = Math.min((w - 40) / 12.5, 70, (h - 44) / 3.75);
+  g.rects = [];
   rows.forEach(([keys, xo], r) => keys.split("").forEach((k, i) => {
     const x = 20 + (xo + i) * kw, y = 38 + r * kw * 0.92, info = mcKeyInfo(k, 0);
     let col = info ? info.kind === "note" ? (MC_NAMES[info.midi % 12].length > 1 ? [0.25, 0.22, 0.3] : WHITE) : info.kind === "chord" ? [0.6, 0.45, 0.9] : [1, 0.75, 0.4] : [0.8, 0.8, 0.8];
     if (g.lit[k]) col = [1, 0.85, 0.1];
     if (g.mode === "song" && !g.over && g.keys[g.idx] === k) col = [0.4, 0.85, 0.45];
+    g.rects.push({ k: k, x: x, y: y, w: kw - 4, h: kw * 0.84 });
     p.rect(x, y, kw - 4, kw * 0.84, [0.4, 0.35, 0.5]); p.rect(x + 2, y + 2, kw - 8, kw * 0.84 - 4, col);
     const dark = col[0] + col[1] + col[2] < 1.2;
     p.text(mcKeyName(k).length > 1 ? k : k.toUpperCase(), x + kw / 2 - 2, y + kw * 0.38, kw * 0.32, dark ? WHITE : INK, "center");

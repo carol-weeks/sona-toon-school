@@ -5,7 +5,7 @@ const fs = require("fs"), path = require("path"), vm = require("vm");
 const W = path.join(__dirname, "..", "www");
 const ctx = {}; vm.createContext(ctx);
 vm.runInContext(["school.js", "stories.js", "sounds.js", "draw.js", "arcade.js", "music.js"].map(f => fs.readFileSync(path.join(W, f), "utf8")).join("\n;\n") +
-  "\n;this.API={SUBJECTS,STORIES,LEVELS,CAST,PAIR_SETS,makeRng,newRound,nextQuestion,answerQuestion,newPairs,flipCard,pairsStars,roundStars,recordResult,newProgress,progressText,PICTURE_WORDS,SOUND_NAMES:SK.SOUND_NAMES,MUSIC_NAMES:SK.MUSIC_NAMES,makeSound:SK.makeSound,makeMusic:SK.makeMusic,wavBytes:SK.wavBytes,findSubject,findActivity,ARCADE,newArcade,arcadeStart,arcadeTick,arcadeKey,arcadeButtons,arcadeDraw,arcadeStatus,MC_SONGS,MC_ROWS,MC_INSTRUMENTS,mcKeyInfo,newMusicClass,mcStart,mcKey,mcTick,mcDraw,mcStatus,SK};", ctx);
+  "\n;this.API={SUBJECTS,STORIES,LEVELS,CAST,PAIR_SETS,makeRng,newRound,nextQuestion,answerQuestion,newPairs,flipCard,pairsStars,roundStars,recordResult,newProgress,progressText,PICTURE_WORDS,SOUND_NAMES:SK.SOUND_NAMES,MUSIC_NAMES:SK.MUSIC_NAMES,makeSound:SK.makeSound,makeMusic:SK.makeMusic,wavBytes:SK.wavBytes,findSubject,findActivity,ARCADE,newArcade,arcadeStart,arcadeTick,arcadeKey,arcadeButtons,arcadeDraw,arcadeStatus,MC_SONGS,MC_ROWS,MC_INSTRUMENTS,mcKeyInfo,newMusicClass,mcStart,mcKey,mcTick,mcDraw,mcStatus,mcKeyAt,SK};", ctx);
 const A = ctx.API; let fails = 0, count = 0, tfCount = 0;
 function bad(m) { fails++; console.log("FAIL " + m); }
 for (const s of A.SUBJECTS) {
@@ -97,6 +97,12 @@ for (let lv = 0; lv < A.LEVELS.length; lv++) {
   for (let i = 0; i < 400; i++) { checkSay(A.mcKey(r, all[Math.floor(rr() * all.length)], i * 100)); A.mcTick(r, 0.1); if (i % 50 === 0) A.mcDraw(r, pen, 900, 300, false); A.mcStatus(r); }
   if (r.mode === "free") { checkSay(A.mcKey(r, "finish", 0)); if (!r.over || r.stars < 2) bad("free play finish " + r.stars); }
   musicRuns++;
+}
+{ // Taps: the middle of each key's picture plays that key; any spot plays some key.
+  const g = A.newMusicClass("free", 2, A.makeRng(3), { voice: false }); A.mcDraw(g, pen, 400, 260, false);
+  if (g.rects.length !== 42) bad("keys drawn " + g.rects.length);
+  for (const r of g.rects) if (A.mcKeyAt(g, r.x + r.w / 2, r.y + r.h / 2) !== r.k) bad("tap on " + r.k);
+  for (let i = 0; i < 200; i++) if (!A.mcKeyAt(g, Math.random() * 400, Math.random() * 260)) bad("tap played nothing");
 }
 for (const [inst] of A.MC_INSTRUMENTS) for (const m of [45, 60, 78, 90]) { const b = A.SK.makeNote(inst, m); let pk = 0; for (const v of b.l) pk = Math.max(pk, Math.abs(v)); if (pk < 0.05) bad("quiet note " + inst + " " + m); }
 const nb = A.SK.wavBytes(A.SK.makeChord("guitar", [60, 64, 67])), nv = new DataView(nb.buffer);

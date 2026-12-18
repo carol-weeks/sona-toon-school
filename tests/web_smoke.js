@@ -52,6 +52,12 @@ app.whenReady().then(async () => {
             if (a.mode === "free") {
               for (const k of "asdfghjkl;wq1z/".split("")) key(k);
               ok(mc.count === 15, "every key played: " + mc.count);
+              // A tap, then a finger sliding across the middle row, plays a note for each key.
+              const cv = document.querySelector("#mccanvas"), box = cv.getBoundingClientRect(), at = k => mc.rects.find(r => r.k === k);
+              const pe = (type, r) => cv.dispatchEvent(new PointerEvent(type, { pointerId: 7, bubbles: true, clientX: box.left + r.x + r.w / 2, clientY: box.top + r.y + r.h / 2 }));
+              const before = mc.count; pe("pointerdown", at("a")); for (const k of "sdfg") pe("pointermove", at(k)); pe("pointerup", at("g"));
+              ok(mc.count === before + 5, "swipe across five keys played five notes: " + (mc.count - before));
+              pe("pointerdown", at("1")); pe("pointerup", at("1")); ok(mc.count === before + 6, "tap on the drum");
               const nb = buffers["n_piano_60"]; ok(nb && nb.sampleRate === 48000 && nb.numberOfChannels === 2, "piano note 48 kHz stereo");
               key("ArrowDown"); ok(mc.inst === "xylophone", "instrument changed"); key("a"); ok(buffers["n_xylophone_60"], "xylophone note made");
               key("F5"); key("s"); key("d"); key("F5"); ok(mc.rec.length === 2, "recorded");
