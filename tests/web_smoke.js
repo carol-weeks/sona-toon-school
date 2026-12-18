@@ -116,6 +116,10 @@ app.whenReady().then(async () => {
       go("The school menu");
       go("Picture Words"); go("Find the Picture"); ok(document.querySelectorAll("#main button canvas.wordpic").length === 2, "picture buttons for toddlers"); go("Back to menu"); go("Back to the school menu");
       go("Math"); go("Carrot Quick Math"); ok(round.q.choices.length === 2, "toddler math"); go("Back to menu"); go("Back to the school menu");
+      go("Sign in and save progress"); ok(document.body.textContent.includes("signed in as Sam"), "account page"); go("Save now"); go("Back");
+      go("Settings"); const tm = document.querySelector("#s_timers"); tm.checked = false; tm.dispatchEvent(new Event("change")); go("Back");
+      ok(saved().users.Sam.settings.timers === false, "timer setting saved");
+      go("Learning Arcade"); go("Balloon Pop"); for (let k = 0; k < 40 && arc.phase !== "go"; k++) { arcAction("down"); await tick(100); } ok(arc.limit === 0, "no timer in Balloon Pop"); go("Back to menu"); go("Back to the school menu");
       go("My stars and stickers"); ok(document.body.textContent.includes("Trophies"), "progress page"); go("Back");
       go("Help"); ok(document.body.textContent.includes("MATCHING PAIRS"), "help"); go("Back");
       document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); ok(document.title.startsWith("Who is learning"), "escape signs out to the start");

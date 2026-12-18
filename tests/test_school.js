@@ -56,8 +56,9 @@ for (const st of A.STORIES) {
 // The Learning Arcade: a perfect player wins every game; a random player never gets stuck.
 const pen = { rect() {}, circle() {}, ring() {}, line() {}, poly() {}, text(s) { if (/undefined|NaN/.test(String(s))) bad("drawn text " + s); } };
 let arcadeRuns = 0;
-for (const info of A.ARCADE) for (let lv = 0; lv < A.LEVELS.length; lv++) for (const smart of [true, false]) for (let seed = 1; seed <= 3; seed++) {
-  const rng = A.makeRng(seed * 77 + lv), g = A.newArcade(info.id, lv, rng, { voice: true, rate: 1 });
+for (const info of A.ARCADE) for (let lv = 0; lv < A.LEVELS.length; lv++) for (const smart of [true, false]) for (let seed = 1; seed <= 4; seed++) {
+  const timer = seed !== 4;  // the 4th game of each kind is played with timers off
+  const rng = A.makeRng(seed * 77 + lv), g = A.newArcade(info.id, lv, rng, { voice: true, rate: 1, timer: timer });
   const check = evs => { for (const e of evs) if (e.say !== undefined && (/undefined|NaN/.test(e.say) || !e.say)) bad("said " + info.id + " L" + lv + ": " + e.say); };
   check(A.arcadeStart(g));
   let time = 0, acted = 0;
@@ -76,6 +77,7 @@ for (const info of A.ARCADE) for (let lv = 0; lv < A.LEVELS.length; lv++) for (c
     if (a) { check(A.arcadeKey(g, a)); acted++; }
   }
   arcadeRuns++;
+  if (!timer && info.id !== "catch" && g.limit) bad("timer still on " + info.id);
   if (!g.over) bad("arcade stuck " + info.id + " L" + lv + (smart ? " smart" : " random") + " phase " + g.phase);
   if (smart && !(g.stars >= 2)) bad("perfect player lost " + info.id + " L" + lv + ": " + g.summary);
   if (smart && (info.id === "catch" || info.id === "balloons") && g.right !== 10) bad("perfect catch " + g.right);

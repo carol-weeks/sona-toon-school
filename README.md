@@ -24,7 +24,8 @@ Settings, or with F3 and F4.
   notes, and the number row plays drums and fun sounds. Six instruments (piano,
   xylophone, flute, guitar, organ, robot synth) with Up and Down, higher or
   lower with Left and Right, record (F5), play back (F6) and note names (F7).
-  Free Play, Learn a Song (seven old public domain songs, key by key), Copy
+  For every age: Free Play, Learn a Song (seven old public domain songs, easy
+  to harder, key by key), Copy
   the Note (higher or lower hints) and Music Facts.
   On a phone or touch screen, tap any key on the keyboard picture, or swipe
   across the keys to play each one; a mouse works the same way on Linux.
@@ -78,8 +79,18 @@ and the nursery rhymes are traditional. All the music is original.
 ## Sign in and saving
 
 Make a player with your name, an optional password and your level, or play as a
-guest. Each player's stars, stickers, trophies, best scores, stories read,
-level and settings are saved. Choose Continue to go back where you left off.
+guest. The school menu has a "Sign in and save progress" section: it shows who
+is playing, saves now, changes your password, or switches players. Progress
+saves by itself after every answer: stars, stickers, trophies, best scores,
+stories read, level and settings. A guest can make a player and keep the stars
+already earned. Choose Continue to go back where you left off.
+
+## Timers
+
+Settings has "Timers in games". Turn it off and the Learning Arcade waits for
+you: answers wait above the basket, balloons and stones never run out of time,
+and True or False Speed Spin is 20 statements with no clock. Toddler games
+never have timers.
 
 ## Keys
 

@@ -30,7 +30,7 @@ const SILENT = !!GLib.getenv("SONA_TOON_SILENT");
 const CONFIG_DIR = GLib.build_filenamev([GLib.get_user_config_dir(), "sona-toon-school"]);
 const PROFILES = GLib.build_filenamev([CONFIG_DIR, "profiles.json"]);
 const DEFAULTS = { speech: true, speakMenus: null, voices: true, rate: 165, sounds: true, effectsVolume: 90, music: true, musicVolume: 30,
-  level: 2, contrast: false, large: false, pictures: true, autoNext: false, levels5: true };
+  level: 2, contrast: false, large: false, pictures: true, autoNext: false, levels5: true, timers: true };
 function loadStore() { try { const st = JSON.parse(readText(PROFILES)); st.users = st.users || {}; return st; } catch (e) { return { last: null, users: {} }; } }
 function saveStore(st) { try { GLib.mkdir_with_parents(CONFIG_DIR, 0o700); GLib.file_set_contents(PROFILES, JSON.stringify(st, null, 1)); GLib.chmod(PROFILES, 0o600); } catch (e) { /* not saved */ } }
 function hashPin(pin, salt) { return GLib.compute_checksum_for_string(GLib.ChecksumType.SHA256, salt + ":" + pin, -1); }
@@ -296,7 +296,7 @@ class Win {
     this.page("password", "Password for " + name, [box, ok, this.button("_Back", () => this.signInPage())], e);
     this.say("Type the password for " + name + ", then press Enter.", true, "narrator");
   }
-  newProfilePage() {
+  newProfilePage(keepGuest) {
     const [nb, name] = this.entry("_Name:", false);
     const [pb, pin] = this.entry("_Password (you can leave it empty):", true);
     const [pb2, pin2] = this.entry("_Type the password again:", true);
@@ -312,7 +312,9 @@ class Win {
       if (err) { this.audio.play("wrong"); this.say(err, true); return; }
       const salt = pin.get_text() ? GLib.uuid_string_random() : "";
       const settings = fillSettings({}); settings.level = level;
-      this.store.users[n] = { salt: salt, hash: salt ? hashPin(pin.get_text(), salt) : "", settings: settings, progress: NS.newProgress() };
+      // A guest who makes a player keeps the stars they already earned.
+      const keep = keepGuest && !this.user && this.guest ? this.guest : NS.newProgress();
+      this.store.users[n] = { salt: salt, hash: salt ? hashPin(pin.get_text(), salt) : "", settings: settings, progress: keep };
       this.useProfile(n, true);
     });
     this.page("newprofile", "New player", [nb, pb, pb2, lb, make, this.button("_Back", () => this.signInPage())], name);
@@ -340,6 +342,7 @@ class Win {
       if (a) { const c = this.button("_Continue: " + a.title, () => this.startActivity(s, a), "Where you left off, with " + NS.CAST[NS.teacherOf(s, a)].name); items.push(c); focus = c; }
     }
     items.push(...subs,
+      this.button("Sign _in and save progress", () => this.accountPage(), this.user ? "Signed in as " + this.user : "Playing as a guest"),
       this.button("My _stars and stickers", () => this.progressPage()),
       this.button("Se_ttings", () => this.settingsPage()),
       this.button("_Help", () => this.helpPage(() => this.homePage())),
@@ -488,7 +491,7 @@ class Win {
   startArcade(s, a) {
     this.sub = s; this.act = a; this.round = null; this.pairs = null;
     const info = NS.ARCADE.find(x => x.id === a.game);
-    const g = NS.newArcade(a.game, this.settings.level, this.rng, { voice: this.settings.speech, rate: this.settings.rate / 165 });
+    const g = NS.newArcade(a.game, this.settings.level, this.rng, { voice: this.settings.speech, rate: this.settings.rate / 165, timer: this.settings.timers });
     this.audio.music(info.music);
     const da = new Gtk.DrawingArea({ height_request: 380, hexpand: true });
     da.connect("draw", (_w, cr) => { if (this.arc === g) NS.arcadeDraw(g, cairoPen(cr), da.get_allocated_width(), da.get_allocated_height(), this.settings.contrast); cr.$dispose(); return false; });
@@ -682,6 +685,41 @@ class Win {
     this.page("stories", "Story Time", [this.label("Patch and Button pull a book off the shelf. Pick a story. After the story, there are three questions."), ...list, this.button("_Back", () => this.subjectPage(s))], list[0]);
     this.say("Story Time! Pick a story to hear. After each story, there are three questions. There are " + NS.STORIES.length + " stories.", true, "patch");
   }
+  // -- sign in and save progress
+  accountPage() {
+    this.setScene("button", { kind: "big", value: "★ " + this.progress().stars });
+    const items = [], p = this.progress();
+    let text;
+    if (this.user) {
+      text = "You are signed in as " + this.user + ". Your stars, stickers, trophies, level and settings save by themselves after every answer. You have " + p.stars + " stars.";
+      items.push(this.label(text),
+        this.button("_Save now", () => { saveStore(this.store); this.audio.play("star"); this.say("Saved! Everything is safe for " + this.user + ".", true, "narrator"); }),
+        this.button("_Change my password", () => this.passwordPage()),
+        this.button("S_witch player", () => this.signInPage()),
+        this.button("Make a _new player", () => this.newProfilePage()));
+    } else {
+      text = "You are playing as a guest, so your progress is not saved yet. You have " + p.stars + " stars. Make a player to keep them.";
+      items.push(this.label(text),
+        this.button("_Make a player and keep my stars", () => this.newProfilePage(true)),
+        this.button("Sign _in", () => this.signInPage()));
+    }
+    const back = this.button("_Back", () => this.homePage()); items.push(back);
+    this.page("account", "Sign in and save progress", items, items[1]);
+    this.say("Sign in and save progress. " + text, true, "narrator");
+  }
+  passwordPage() {
+    const u = this.store.users[this.user];
+    const [ob, old] = this.entry("_Old password:", true), [pb, pin] = this.entry("_New password (empty for none):", true), [pb2, pin2] = this.entry("_Type the new password again:", true);
+    const ok = this.button("_Change password", () => {
+      if (u.salt && hashPin(old.get_text(), u.salt) !== u.hash) { this.audio.play("wrong"); this.say("The old password is not right.", true); return; }
+      if (pin.get_text() !== pin2.get_text()) { this.audio.play("wrong"); this.say("The two new passwords are not the same.", true); return; }
+      u.salt = pin.get_text() ? GLib.uuid_string_random() : ""; u.hash = u.salt ? hashPin(pin.get_text(), u.salt) : "";
+      saveStore(this.store); this.say(u.salt ? "Your new password is saved." : "Your password is removed.", true, "narrator"); this.accountPage();
+    });
+    const widgets = (u.salt ? [ob] : []).concat([pb, pb2, ok, this.button("_Back", () => this.accountPage())]);
+    this.page("password2", "Change my password", widgets, u.salt ? old : pin);
+    this.say("Change your password. " + (u.salt ? "Type your old password first." : "Type a new password, twice."), true, "narrator");
+  }
   // -- progress, settings, help
   progressPage() {
     this.setScene("button", { kind: "big", value: "★ " + this.progress().stars });
@@ -712,6 +750,7 @@ class Win {
       check("Read _buttons aloud as I move", "speakMenus"),
       check("_Character voices", "voices"),
       scale("Voice _speed:", "rate", 90, 300),
+      check("_Timers in games (off: no hurry, games wait for you)", "timers"),
       check("Sound _effects", "sounds"),
       scale("Effects _volume:", "effectsVolume", 0, 100),
       check("_Music", "music", () => this.audio.refreshMusic()),
@@ -747,7 +786,8 @@ class Win {
       else if (id === "piano") { if (this.act && this.act.mode === "song") this.songsPage(this.sub, this.act); else this.subjectPage(this.sub); }
       else if (id === "pages") { if (this.act && this.act.type === "stories") this.storiesPage(this.sub, this.act); else this.subjectPage(this.sub); }
       else if (id === "stories" || id === "done") this.subjectPage(this.sub);
-      else if (id === "subject" || id === "settings" || id === "progress") this.homePage();
+      else if (id === "subject" || id === "settings" || id === "progress" || id === "account") this.homePage();
+      else if (id === "password2") this.accountPage();
       else if (id === "help") this.helpBack();
       else if (id === "password" || id === "newprofile") this.signInPage();
       return true;
@@ -812,7 +852,7 @@ function selfTest(w) {
   const arcade = NS.findSubject("arcade");
   for (const a of arcade.activities) { w.startArcade(arcade, a); for (let k = 0; k < 30; k++) w.arcTick(); for (const key of ["left", "right", "up", "down", "1", "t", "status", "repeat"]) w.arcAction(key); if (!w.arc) throw new Error("arcade stopped " + a.id); }
   const stories = NS.findSubject("stories"); w.storiesPage(stories, stories.activities[0]);
-  w.progressPage(); w.settingsPage(); w.helpPage(() => {}); w.signInPage(); w.newProfilePage();
+  w.accountPage(); w.progressPage(); w.settingsPage(); w.helpPage(() => {}); w.signInPage(); w.newProfilePage();
   print("SELFTEST OK " + NS.SUBJECTS.length + " subjects");
   w.quit();
 }

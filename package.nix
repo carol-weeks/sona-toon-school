@@ -4,7 +4,7 @@
 
 stdenv.mkDerivation {
   pname = "sona-toon-school";
-  version = "1.5.1";
+  version = "1.6.0";
   src = lib.cleanSource ./.;
 
   nativeBuildInputs = [ wrapGAppsHook3 gobject-introspection ];
