@@ -106,6 +106,14 @@ never have timers.
 On a phone, tap the buttons, or use TalkBack: swipe to move and double tap to
 choose. The Back button goes back.
 
+## Play in a web browser
+
+No download needed, on any phone, tablet or computer, including iPhone and iPad:
+https://sona-groop.github.io/sona-toon-school/ (also
+https://carol-weeks.github.io/sona-toon-school/). On an iPhone, choose Share,
+then Add to Home Screen, to keep it like an app. Progress is saved in that
+browser. Screen readers (VoiceOver, TalkBack, NVDA) work with it.
+
 ## Builds
 
 - Linux (GTK 3 with GJS): `nix-build`, then run `result/bin/sona-toon-school`.

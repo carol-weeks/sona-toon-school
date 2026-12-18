@@ -11,7 +11,8 @@ app.whenReady().then(async () => {
   win.webContents.on("console-message", (e, level, message) => { const m = e.message || message, l = e.level !== undefined ? e.level : level; if (l === "error" || l === 3 || l === "warning" || l === 2) errors.push(m); });
   let out;
   try {
-    await win.loadFile(path.join(__dirname, "..", "www", "index.html"));
+    // TOON_URL tests the page from a web address, the way GitHub Pages serves it.
+    if (process.env.TOON_URL) await win.loadURL(process.env.TOON_URL); else await win.loadFile(path.join(__dirname, "..", "www", "index.html"));
     out = await win.webContents.executeJavaScript(`(async () => {
       const tick = ms => new Promise(r => setTimeout(r, ms));
       const btns = () => [...document.querySelectorAll("#main button")];
