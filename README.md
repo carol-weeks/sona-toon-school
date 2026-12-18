@@ -1,0 +1,89 @@
+# Sona Toon School
+
+A learning game where cartoon teachers help you learn. It is made for blind and
+sighted players, from little kids to grown-ups.
+
+Every screen talks: instructions, questions, answers and stories are all read
+aloud, and each teacher has a voice of their own. You can turn the voice off in
+Settings. Catchy music and fun sounds play throughout. Turn them down or off in
+Settings, or with F3 and F4.
+
+## The subjects and teachers
+
+- Letters and Sounds, with Pip the Songbird. Learn the ABCs, Find the Letter,
+  Letter Sounds, ABC Order, and Pip's Music Ears (count beats, high or low).
+- Reading and Spelling, with Biscuit the Mystery Pup. Mystery Words, Spelling
+  Detective, Word Match Pairs.
+- Math, with Jasper Jackrabbit. Carrot Quick Math, Word Problems, Bigger or
+  Smaller, Number Match Pairs.
+- Story Time, with Patch and Button the rag dolls. Twelve stories, each
+  followed by three questions, and twelve nursery rhymes with Mother Goose.
+- Matching Pairs, with Button. Animal Friends, Big and Little Letters, Rhyme
+  Time and Opposites.
+- Rhymes, with Mother Goose. Find the Rhyme, Finish the Rhyme.
+- Shapes and Colors, with Hubert Bumbleton the hunter.
+- Telling Time, with the White Rabbit.
+- Nature and Science, with Peter Rabbit.
+- Wonderland Words, with Alice.
+- Maps and the World, with Dorothy.
+- Brain Puzzles, with the Scarecrow.
+- True or Tall Tale, with Pinocchio.
+- Whirlwind Review, with Zuzu the Whirlwind Wombat: questions from every subject.
+
+There are four levels: Little Learner (ages 3 to 5), Kid (6 to 8), Big Kid
+(9 to 12) and Grown-up (13 and up). Every activity changes with the level.
+
+## About the characters
+
+Biscuit, Patch, Button, Pip, Jasper, Hubert and Zuzu are new cartoon friends
+made for this game. Mother Goose, Peter Rabbit (Beatrix Potter, 1902), Alice and
+the White Rabbit (Lewis Carroll, 1865), Dorothy and the Scarecrow (L. Frank
+Baum, 1900) and Pinocchio (Carlo Collodi, 1883) come from old books that are in
+the public domain. They are drawn and written fresh for this game, from the
+books, not from any film or cartoon. No company's cartoon characters are used.
+The stories with the new cast are new. The classic tales are short retellings,
+and the nursery rhymes are traditional. All the music is original.
+
+## Sign in and saving
+
+Make a player with your name, an optional password and your level, or play as a
+guest. Each player's stars, stickers, trophies, best scores, stories read,
+level and settings are saved. Choose Continue to go back where you left off.
+
+## Keys
+
+- Tab and the arrow keys move. Enter or Space presses a button.
+- 1 to 9 choose an answer. R repeats the question. L plays the sounds again.
+  N goes to the next question. Escape goes back.
+- F1 opens help. F2 turns the voice on or off. F3 turns sound effects on or off.
+  F4 turns music on or off.
+
+On a phone, tap the buttons, or use TalkBack: swipe to move and double tap to
+choose. The Back button goes back.
+
+## Builds
+
+- Linux (GTK 3 with GJS): `nix-build`, then run `result/bin/sona-toon-school`.
+- Android: `cd mobile/android && nix-shell sdk.nix --run ./build.sh`.
+- Windows: `nix-shell -p curl unzip zip nsis librsvg imagemagick python3 --run windows/build.sh`.
+
+The lessons, stories, sounds and pictures are shared by every version, in
+`www/`. Every sound and tune is made by the app itself as 24-bit, 48,000 Hz
+stereo sound. The Linux app saves them as WAV files in
+`~/.cache/sona-toon-school`.
+
+## Tests
+
+- `node tests/test_school.js` checks every activity at every level, every
+  sound, and the WAV format.
+- `electron tests/web_smoke.js` plays the phone and Windows app on a hidden
+  screen.
+- `SONA_TOON_SELFTEST=1 SONA_TOON_SILENT=1 result/bin/sona-toon-school` opens
+  every page of the Linux app and quits. Run it on a hidden screen with its own
+  folders.
+
+## License
+
+Sona Toon School is free software under the GNU Affero General Public License,
+version 3 or later. See LICENSE.
+Copyright (C) 2026 Carol and Josh (jhdrummer3).
