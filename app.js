@@ -137,8 +137,10 @@ function btn(label, fn, desc, aria) {
 function page(id, title, kids, focus, back) {
   pageId = id; backFn = back || null;
   if (id !== "arcade") stopArcade();
+  if (id !== "piano") stopMusicClass();
   // The arcade has its own big picture, so the scene at the top is hidden there.
   document.body.classList.toggle("arcading", id === "arcade");
+  document.body.classList.toggle("piano", id === "piano");
   const m = $("main"); m.innerHTML = "";
   const h = el("h1", { text: title, tabindex: "-1" });
   m.appendChild(h); for (const k of kids) if (k) m.appendChild(k);
@@ -227,6 +229,7 @@ function startActivity(s, a) {
   else if (a.type === "pages") startPages(a.pages(), 0, null);
   else if (a.type === "stories") storiesPage();
   else if (a.type === "arcade") startArcade();
+  else if (a.type === "music") { if (a.mode === "song") songsPage(); else startMusicClass(0); }
 }
 
 // ---- Quizzes -------------------------------------------------------------------------------
@@ -348,6 +351,74 @@ function arcAfter() {
   }
 }
 
+// ---- Music Class: the computer keyboard is the instrument ---------------------------------------
+let mc = null, mcTimer = 0, mcEls = {}, mcDone = false, mcSongIx = 0;
+const mcHeld = new Set();
+function stopMusicClass() { mc = null; if (mcTimer) { clearInterval(mcTimer); mcTimer = 0; } }
+function playInstrument(e) {
+  if (!audio()) return;
+  const name = e.chord ? "c_" + e.inst + "_" + e.chord.join("_") : "n_" + e.inst + "_" + e.note;
+  if (!buffers[name]) buffers[name] = toBuffer(e.chord ? SK.makeChord(e.inst, e.chord) : SK.makeNote(e.inst, e.note));
+  const src = ac.createBufferSource(); src.buffer = buffers[name];
+  const g = ac.createGain(); g.gain.value = S.effectsVolume / 100; src.connect(g).connect(ac.destination); src.start();
+}
+function songsPage() {
+  music("pip"); setScene("melody", null);
+  const list = MC_SONGS.map((song, i) => btn(song.title, () => startMusicClass(i), song.ages));
+  page("songs", "Learn a Song", [p_("Pick a song. Melody Mouse plays it, then tells you each key to press."), ...list, btn("Back", () => subjectPage(sub))], list[0], () => subjectPage(sub));
+  say("Learn a Song! Pick a song. I'll play it for you, then tell you each key to press. There are " + MC_SONGS.length + " songs.", true, "melody");
+}
+function startMusicClass(songIx) {
+  const s = sub, a = act; stopMusicClass(); round = null; pairs = null; mcSongIx = songIx;
+  const g = newMusicClass(a.mode, S.level, rng, { voice: S.speech, rate: S.rate }, songIx);
+  music(null);
+  // role=application: screen readers pass letter keys to the instrument.
+  const area = el("div", { cls: "mcarea", role: "application", tabindex: "0", "aria-label": "Keyboard instrument. Press letter, number and symbol keys to play." }, [el("canvas", { id: "mccanvas", "aria-hidden": "true" })]);
+  mcEls = { area: area, canvas: area.firstChild };
+  const row = el("div", { cls: "row" });
+  mcEls.inst = btn("Instrument: Piano", () => mcAction("down")); row.appendChild(mcEls.inst);
+  if (a.mode === "free") { row.appendChild(btn("Lower", () => mcAction("left"))); row.appendChild(btn("Higher", () => mcAction("right"))); mcEls.rec = btn("Record", () => mcAction("record")); row.appendChild(mcEls.rec); row.appendChild(btn("Play back", () => mcAction("playback"))); }
+  else row.appendChild(btn(a.mode === "copy" ? "Hear the note again" : "Which key?", () => mcAction("repeat")));
+  mcEls.names = btn("Note names: off", () => mcAction("names")); row.appendChild(mcEls.names);
+  // Piano keys to tap, for a phone or a mouse.
+  const keys = el("div", { cls: "mckeys" });
+  for (const k of MC_SCREEN_KEYS) { const info = mcKeyInfo(k, 0); const b = el("button", { type: "button", text: info.name.replace(/ \d$/, "").replace(" sharp", "#"), "aria-label": info.name + ", key " + mcKeyName(k) });
+    if (/sharp/.test(info.name)) b.className = "black"; b.addEventListener("pointerdown", ev => { ev.preventDefault(); mcPress(k); }); b.addEventListener("click", ev => { if (ev.detail === 0) mcPress(k); }); keys.appendChild(b); }
+  const row2 = el("div", { cls: "row" }, [a.mode === "free" ? btn("Finish", () => mcAction("finish")) : null, btn("Back to menu", () => (a.mode === "song" ? songsPage() : subjectPage(s)))]);
+  page("piano", a.mode === "song" ? MC_SONGS[songIx].title : a.title, [area, row, keys, row2], area, () => (a.mode === "song" ? songsPage() : subjectPage(s)));
+  mc = g; mcDone = false;
+  mcRun(mcStart(g)); mcAfter();
+  mcTimer = setInterval(() => { if (mc) { mcTick(mc, 0.06); mcDrawNow(); } }, 60);
+}
+function mcPress(k) { if (!mc) return; audio(); mcRun(mcKey(mc, k, performance.now())); mcAfter(); }
+function mcAction(a) { mcPress(a); }
+function mcRun(evs) {
+  for (const e of evs) {
+    if (e.note !== undefined || e.chord) playInstrument(e);
+    else if (e.sound) { const was = S.sounds; S.sounds = true; play(e.sound, e.pan); S.sounds = was; }
+    if (e.say) say(e.say, e.urgent, e.who);
+    if (e.seq) { const g = mc; for (const [ms, inner] of e.seq) setTimeout(() => { if (mc === g) { mcRun([inner]); if (inner.key) g.lit[inner.key] = 0.3; } }, ms); }
+  }
+}
+function mcDrawNow() {
+  const cv = mcEls.canvas; if (!cv || !mc) return;
+  const w = cv.clientWidth || 600, h = Math.round(Math.min(320, Math.max(220, w * 0.42))), r = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); cv.style.height = h + "px"; }
+  const c = cv.getContext("2d"); c.setTransform(r, 0, 0, r, 0, 0); mcDraw(mc, canvasPen(c), w, h, S.contrast);
+}
+function mcAfter() {
+  const g = mc; if (!g) return;
+  mcEls.inst.textContent = "Instrument: " + MC_INSTRUMENTS[g.instIx][1]; mcEls.inst.removeAttribute("aria-label");
+  mcEls.names.textContent = "Note names: " + (g.names ? "on" : "off"); mcEls.names.removeAttribute("aria-label");
+  if (mcEls.rec) { mcEls.rec.textContent = g.recording ? "Stop recording" : "Record"; mcEls.rec.removeAttribute("aria-label"); }
+  mcDrawNow();
+  if (g.over && !mcDone) {
+    mcDone = true;
+    const a = act, songIx = mcSongIx, news = recordResult(progress(), "music/" + a.id, g.stars, "melody"); persist();
+    setTimeout(() => { if (mc === g) celebrate(g.summary, g.stars, news, () => startMusicClass(songIx), "melody"); }, a.mode === "song" ? 4200 + g.keys.length * 420 : 3000);
+  }
+}
+
 // ---- Matching pairs ---------------------------------------------------------------------------
 let cardBtns = [], pairsInfo = null, hideT = 0;
 function startPairs() {
@@ -464,6 +535,15 @@ document.addEventListener("keydown", e => {
   if (e.key === "F3") { e.preventDefault(); S.sounds = !S.sounds; persist(); say(S.sounds ? "Sound effects on." : "Sound effects off.", true); return; }
   if (e.key === "F4") { e.preventDefault(); S.music = !S.music; persist(); refreshMusic(); say(S.music ? "Music on." : "Music off.", true); return; }
   if (inInput) return;
+  if (pageId === "piano" && mc) {
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    const named = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", F5: "record", F6: "playback", F7: "names" }[e.key];
+    if (named) { e.preventDefault(); mcAction(named); return; }
+    if (e.key === " " && !(document.activeElement && document.activeElement.tagName === "BUTTON")) { e.preventDefault(); mcAction("repeat"); return; }
+    const k = e.key.length === 1 ? e.key.toLowerCase() : "";
+    if (k && mcKeyInfo(k, 0)) { e.preventDefault(); if (!e.repeat && !mcHeld.has(k)) { mcHeld.add(k); mcPress(k); } }
+    return;
+  }
   if (pageId === "arcade" && arc) {
     const map = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down", 1: "1", 2: "2", 3: "3", 4: "4", t: "t", T: "t", f: "f", F: "f", r: "repeat", R: "repeat", s: "status", S: "status" };
     if (map[e.key]) { e.preventDefault(); arcAction(map[e.key]); }
@@ -481,9 +561,10 @@ document.addEventListener("keydown", e => {
   if ((e.key === "r" || e.key === "R") && lastText) say(lastText, true, lastWho);
 });
 document.addEventListener("pointerdown", () => audio(), { once: true });
+document.addEventListener("keyup", e => { if (e.key && e.key.length === 1) mcHeld.delete(e.key.toLowerCase()); });
 // Android: the Back button, and leaving the app.
 window.appBack = () => { if (backFn) { hush(); backFn(); return true; } return false; };
-window.appPause = () => { persist(); stopMusic(); song = null; if (arc) subjectPage(sub); };
+window.appPause = () => { persist(); stopMusic(); song = null; if (arc || mc) subjectPage(sub); };
 
 applyLooks();
 signInPage(true);

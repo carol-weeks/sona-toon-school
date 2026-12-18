@@ -37,3 +37,10 @@ body.contrast #status { background: #000; color: #fff; border-color: #ff0; }
 body.arcading #pic { display: none; }
 #arc { display: block; width: 100%; border-radius: 12px; }
 .arcbtns button { text-align: center; font-size: 1.15em; }
+.mcarea { border: 3px solid #7a5af8; border-radius: 12px; }
+.mcarea:focus { outline: 4px solid #1c71d8; }
+#mccanvas { display: block; width: 100%; border-radius: 10px; }
+body.arcading #pic, body.piano #pic { display: none; }
+.mckeys { display: grid; grid-template-columns: repeat(auto-fit, minmax(54px, 1fr)); gap: 6px; margin: 8px 0; }
+.mckeys button { margin: 0; min-height: 90px; text-align: center; padding: 6px 2px; }
+.mckeys button.black { background: #2b2440; color: #fff; }
