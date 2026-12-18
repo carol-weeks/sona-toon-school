@@ -1,7 +1,7 @@
 # Sona Toon School
 
 A learning game where cartoon teachers help you learn. It is made for blind and
-sighted players, from little kids to grown-ups.
+sighted players, from age 1 to grown-ups.
 
 Every screen talks: instructions, questions, answers and stories are all read
 aloud, and each teacher has a voice of their own. You can turn the voice off in
@@ -27,11 +27,14 @@ Settings, or with F3 and F4.
 - Wonderland Words, with Alice.
 - Maps and the World, with Dorothy.
 - Brain Puzzles, with the Scarecrow.
-- True or Tall Tale, with Pinocchio.
+- True or False, with Pinocchio. T or F Quick Facts and Pinocchio's Tall Tales.
+  Press T for true or F for false.
 - Whirlwind Review, with Zuzu the Whirlwind Wombat: questions from every subject.
 
-There are four levels: Little Learner (ages 3 to 5), Kid (6 to 8), Big Kid
-(9 to 12) and Grown-up (13 and up). Every activity changes with the level.
+There are five levels: Baby and Toddler (ages 1 to 2), Little Learner (ages 3
+to 5), Kid (6 to 8), Big Kid (9 to 12) and Grown-up (13 and up). Every activity
+changes with the level. Baby and Toddler always has two big choices, with
+animal sounds, counting to 3, day and night, and simple true or false.
 
 ## About the characters
 
@@ -55,6 +58,7 @@ level and settings are saved. Choose Continue to go back where you left off.
 - Tab and the arrow keys move. Enter or Space presses a button.
 - 1 to 9 choose an answer. R repeats the question. L plays the sounds again.
   N goes to the next question. Escape goes back.
+- In True or False, T answers true and F answers false.
 - F1 opens help. F2 turns the voice on or off. F3 turns sound effects on or off.
   F4 turns music on or off.
 

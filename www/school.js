@@ -7,9 +7,13 @@
 // L. Frank Baum, Carlo Collodi, Mother Goose). No company's cartoon characters
 // are used.
 "use strict";
-var VERSION = "1.0.0";
+var VERSION = "1.1.0";
 
+// Level 0 is for babies and toddlers: two big choices and very simple ideas.
+// The other levels use the lesson makers below, which count their own levels
+// from 0 (ages 3 to 5) to 3 (grown-ups).
 var LEVELS = [
+  { name: "Baby and Toddler", ages: "ages 1 to 2" },
   { name: "Little Learner", ages: "ages 3 to 5" },
   { name: "Kid", ages: "ages 6 to 8" },
   { name: "Big Kid", ages: "ages 9 to 12" },
@@ -440,6 +444,96 @@ function genPattern(rng, lv) {
   return choiceQ(rng, "Riddle! " + rid[0], rid[1], rid.slice(2), { count: 3 });
 }
 
+// ---- True or False (Pinocchio). Answer T for true or F for false. ----------------------
+function tfQ(statement, isTrue, explain, extra) {
+  const q = { ask: "True or false? " + statement, choices: ["True", "False"], answer: isTrue ? 0 : 1, tf: true };
+  if (explain) q.explain = explain;
+  if (extra) for (const k in extra) q[k] = extra[k];
+  return q;
+}
+var TF_COLORS = [["The sun is", "yellow"], ["Grass is", "green"], ["The sky is", "blue"], ["Snow is", "white"], ["A banana is", "yellow"], ["A strawberry is", "red"], ["An orange is", "orange"], ["Coal is", "black"]];
+var PRIMES = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47];
+// lv -1 is for babies and toddlers.
+function genTrueFalse(rng, lv) {
+  const yes = rng() < 0.5;
+  const k = rint(rng, 0, lv < 0 ? 1 : 3);
+  if (lv <= 0) {
+    if (k === 0) {
+      const sounds = PAIR_SETS.animals.sound, names = Object.keys(sounds), a = pick(rng, names);
+      const said = yes ? sounds[a] : sounds[pick(rng, names.filter(n => n !== a && sounds[n] !== sounds[a]))];
+      return tfQ("A " + a + " says " + said + ".", yes, "A " + a + " says " + sounds[a] + ".", { pic: { kind: "word", value: a } });
+    }
+    if (k === 1) {
+      const c = pick(rng, TF_COLORS), wrong = pick(rng, ["purple", "pink", "blue", "green", "red", "brown"].filter(x => x !== c[1]));
+      const col = yes ? c[1] : wrong;
+      return tfQ(c[0] + " " + col + ".", yes, c[0] + " " + c[1] + ".", { pic: { kind: "paint", a: col, b: col } });
+    }
+    if (k === 2) { const a = rint(rng, 1, 3), b = rint(rng, 1, 2), t = a + b + (yes ? 0 : pick(rng, [-1, 1])); return tfQ(a + " and " + b + " make " + t + ".", yes, a + " and " + b + " make " + (a + b) + ".", { pic: { kind: "sum", a: a, b: b, op: "+" } }); }
+    const L = pick(rng, LETTERS.filter(x => VOWELS.indexOf(x[0]) < 0 && x[0] !== "X")), o = pick(rng, LETTERS.filter(x => x[0] !== L[0] && x[0] !== "X"));
+    return tfQ(cap(L[1]) + " starts with " + (yes ? L[0] : o[0]) + ".", yes, cap(L[1]) + " starts with " + L[0] + ".", { pic: { kind: "word", value: L[1] }, letters: true });
+  }
+  if (lv === 1) {
+    if (k === 0) { const a = rint(rng, 2, 12), b = rint(rng, 1, 8), t = a + b + (yes ? 0 : pick(rng, [-2, -1, 1, 2])); return tfQ(a + " plus " + b + " equals " + t + ".", yes, a + " plus " + b + " is " + (a + b) + "."); }
+    if (k === 1) { const a = rint(rng, 5, 20), b = rint(rng, 1, a), t = a - b + (yes ? 0 : pick(rng, [-1, 1])); return tfQ(a + " minus " + b + " equals " + t + ".", yes, a + " minus " + b + " is " + (a - b) + "."); }
+    if (k === 2) { const f = pick(rng, PAIR_SETS.rhymes.items), o = pick(rng, PAIR_SETS.rhymes.items.filter(x => x !== f)); return tfQ(cap(f[0]) + " rhymes with " + (yes ? f[1] : o[1]) + ".", yes, cap(f[0]) + " rhymes with " + f[1] + "."); }
+    const f = pick(rng, PAIR_SETS.opposites.items), o = pick(rng, PAIR_SETS.opposites.items.filter(x => x !== f));
+    return tfQ("The opposite of " + f[0] + " is " + (yes ? f[1] : o[1]) + ".", yes, "The opposite of " + f[0] + " is " + f[1] + ".");
+  }
+  if (lv === 2) {
+    if (k === 0) { const a = rint(rng, 2, 12), b = rint(rng, 2, 12), t = a * b + (yes ? 0 : pick(rng, [-a, a, -1, 1, 2])); return tfQ(a + " times " + b + " equals " + t + ".", yes, a + " times " + b + " is " + (a * b) + "."); }
+    if (k === 1) { const sh = pick(rng, [["triangle", 3], ["square", 4], ["pentagon", 5], ["hexagon", 6], ["octagon", 8]]), n = yes ? sh[1] : sh[1] + pick(rng, [-1, 1, 2]); return tfQ("A " + sh[0] + " has " + n + " sides.", yes, "A " + sh[0] + " has " + sh[1] + " sides.", { pic: { kind: "shape", value: sh[0] } }); }
+    if (k === 2) { const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"; let i = rint(rng, 0, 25), j = rint(rng, 0, 25); while (j === i) j = rint(rng, 0, 25); const before = i < j; return tfQ(abc[i] + " comes before " + abc[j] + " in the alphabet.", before, (before ? abc[i] + " comes before " + abc[j] : abc[j] + " comes before " + abc[i]) + ".", { letters: true }); }
+    const facts = [["A spider has 8 legs.", true], ["An insect has 8 legs.", false, "An insect has 6 legs."], ["The Earth goes around the Sun.", true], ["The Sun goes around the Earth.", false, "The Earth goes around the Sun."], ["Water freezes at 0 degrees Celsius.", true], ["A whale is a fish.", false, "A whale is a mammal."], ["There are 12 months in a year.", true], ["There are 30 days in February.", false, "February has 28 days, or 29 in a leap year."]];
+    const f = pick(rng, facts); return tfQ(f[0], f[1], f[2]);
+  }
+  if (k === 0) { const pc = pick(rng, [10, 20, 25, 50]), base = pick(rng, [40, 80, 120, 200]), r = base * pc / 100, t = yes ? r : r + pick(rng, [-10, 10, 5]); return tfQ(pc + " percent of " + base + " is " + t + ".", yes, pc + " percent of " + base + " is " + r + "."); }
+  if (k === 1) { const n = rint(rng, 2, 50), pr = PRIMES.indexOf(n) >= 0; return tfQ(n + " is a prime number.", pr, pr ? n + " can only be divided by 1 and itself." : n + " is not prime; it can be divided by more than 1 and itself."); }
+  if (k === 2) { const a = rint(rng, -10, 10), b = rint(rng, -10, 10), t = a * b * (yes || a * b === 0 ? 1 : -1); return tfQ(negWord(a) + " times " + negWord(b) + " equals " + negWord(t) + ".", t === a * b, negWord(a) + " times " + negWord(b) + " is " + negWord(a * b) + "."); }
+  const facts = [["There are 60 minutes in an hour and 3,600 seconds in an hour.", true], ["A leap year has 365 days.", false, "A leap year has 366 days."], ["Sound travels faster than light.", false, "Light is much faster than sound."], ["The heart pumps blood around the body.", true], ["A noun is an action word.", false, "A noun is a naming word. A verb is an action word."], ["The square root of 81 is 9.", true]];
+  const f = pick(rng, facts); return tfQ(f[0], f[1], f[2]);
+}
+function tallTale(rng, lv) {
+  const e = pick(rng, BANKS.truth[Math.max(0, lv)]);
+  return tfQ(e[0].replace(/^True or tall tale\? /, ""), e[1] === "true");
+}
+
+// ---- Babies and toddlers: two choices, short and simple. ---------------------------------
+var BABY_ANIMALS = ["cow", "duck", "cat", "dog", "pig", "sheep", "frog", "lion"];
+function babyAnimal(rng) {
+  const sounds = PAIR_SETS.animals.sound, a = pick(rng, BABY_ANIMALS);
+  return choiceQ(rng, "Which animal says " + sounds[a] + "?", a, BABY_ANIMALS.filter(x => sounds[x] !== sounds[a]), { count: 2, pic: { kind: "word", value: sounds[a] + "!" }, explain: "The " + a + " says " + sounds[a] + "!" });
+}
+function babyCount(rng) {
+  const n = rint(rng, 1, 3), t = pick(rng, THINGS);
+  return choiceQ(rng, "Let's count the " + t + " together: " + Array.from({ length: n }, (_, i) => numberWord(i + 1)).join(", ") + ". How many " + t + "?", String(n), ["1", "2", "3"], { count: 2, pic: { kind: "count", value: n, thing: t } });
+}
+function babyMore(rng) {
+  let a = rint(rng, 1, 4), b = rint(rng, 1, 4); while (b === a) b = rint(rng, 1, 4);
+  const t = pick(rng, THINGS), big = Math.max(a, b);
+  return choiceQ(rng, "Which is more: " + a + " " + t + ", or " + b + " " + t + "?", big + " " + t, [a + " " + t, b + " " + t], { count: 2, pic: { kind: "two", a: a, b: b } });
+}
+function babyDay(rng) {
+  const e = pick(rng, [["When do we go to sleep?", "at night", "in the day"], ["When does the sun shine?", "in the day", "at night"], ["When do we see the moon and stars?", "at night", "in the day"],
+    ["When do we eat breakfast?", "in the morning", "at bedtime"], ["What do we do at bedtime?", "go to sleep", "go to the park"], ["When do we wake up?", "in the morning", "at night"]]);
+  return choiceQ(rng, "The White Rabbit asks: " + e[0], e[1], [e[2]], { count: 2 });
+}
+function babyBeats(rng) {
+  const n = rint(rng, 1, 3), listen = []; for (let i = 0; i < n; i++) listen.push(["drum", i * 650]);
+  return choiceQ(rng, "Listen to the drum. Boom! How many booms?", String(n), ["1", "2", "3"], { count: 2, listen: listen, explain: "There " + (n === 1 ? "was 1 boom" : "were " + n + " booms") + "." });
+}
+// Any question becomes a toddler question: the right answer and one other.
+function toddlerize(rng, q) {
+  if (q.type === "type" || q.choices.length <= 2) return q;
+  const right = q.choices[q.answer], other = pick(rng, q.choices.filter((c, i) => i !== q.answer));
+  const two = rng() < 0.5 ? [right, other] : [other, right];
+  q.choices = two; q.answer = two.indexOf(right);
+  return q;
+}
+function makeQuestion(act, round) {
+  if (round.level === 0) return toddlerize(round.rng, act.baby ? act.baby(round.rng) : act.gen(round.rng, 0));
+  return act.gen(round.rng, round.level - 1);
+}
+
 // ---- Subjects and activities -----------------------------------------------------------------
 var SUBJECTS = [
   { id: "letters", title: "Letters and Sounds", teacher: "pip", music: "pip", activities: [
@@ -447,15 +541,15 @@ var SUBJECTS = [
     { id: "find", title: "Find the Letter", type: "quiz", gen: genFindLetter },
     { id: "sounds", title: "Letter Sounds", type: "quiz", gen: genLetterSound },
     { id: "order", title: "ABC Order", type: "quiz", gen: genAlphabetOrder },
-    { id: "music", title: "Pip's Music Ears", type: "quiz", gen: genHighLow }] },
+    { id: "music", title: "Pip's Music Ears", type: "quiz", gen: genHighLow, baby: babyBeats }] },
   { id: "reading", title: "Reading and Spelling", teacher: "biscuit", music: "mystery", activities: [
-    { id: "mystery", title: "Mystery Words", type: "quiz", gen: genMysteryWord },
-    { id: "spell", title: "Spelling Detective", type: "quiz", gen: genSpelling },
+    { id: "mystery", title: "Mystery Words", type: "quiz", gen: genMysteryWord, baby: babyAnimal },
+    { id: "spell", title: "Spelling Detective", type: "quiz", gen: genSpelling, baby: rng => genFindLetter(rng, 0) },
     { id: "pairs", title: "Word Match Pairs", type: "pairs", set: "words" }] },
   { id: "math", title: "Math", teacher: "jasper", music: "jasper", activities: [
-    { id: "quick", title: "Carrot Quick Math", type: "quiz", gen: genQuickMath },
-    { id: "problems", title: "Word Problems", type: "quiz", gen: genWordProblem },
-    { id: "compare", title: "Bigger or Smaller", type: "quiz", gen: genCompare },
+    { id: "quick", title: "Carrot Quick Math", type: "quiz", gen: genQuickMath, baby: babyCount },
+    { id: "problems", title: "Word Problems", type: "quiz", gen: genWordProblem, baby: babyCount },
+    { id: "compare", title: "Bigger or Smaller", type: "quiz", gen: genCompare, baby: babyMore },
     { id: "pairs", title: "Number Match Pairs", type: "pairs", set: "numbers" }] },
   { id: "stories", title: "Story Time", teacher: "patch", music: "story", activities: [
     { id: "read", title: "Read a Story", type: "stories" },
@@ -471,7 +565,7 @@ var SUBJECTS = [
   { id: "shapes", title: "Shapes and Colors", teacher: "hubert", music: "hubert", activities: [
     { id: "shapes", title: "Shape Hunt", type: "quiz", gen: genShapes }] },
   { id: "time", title: "Telling Time", teacher: "whiterabbit", music: "tick", activities: [
-    { id: "clock", title: "Read the Watch", type: "quiz", gen: genClock }] },
+    { id: "clock", title: "Read the Watch", type: "quiz", gen: genClock, baby: babyDay }] },
   { id: "nature", title: "Nature and Science", teacher: "peter", music: "garden", activities: [
     { id: "garden", title: "Garden Questions", type: "quiz", gen: bankQ("nature") }] },
   { id: "words", title: "Wonderland Words", teacher: "alice", music: "wonder", activities: [
@@ -480,8 +574,9 @@ var SUBJECTS = [
     { id: "world", title: "Around the World", type: "quiz", gen: bankQ("maps") }] },
   { id: "puzzles", title: "Brain Puzzles", teacher: "scarecrow", music: "puzzle", activities: [
     { id: "patterns", title: "Patterns and Riddles", type: "quiz", gen: genPattern }] },
-  { id: "truth", title: "True or Tall Tale", teacher: "pinocchio", music: "puppet", activities: [
-    { id: "truth", title: "Is It True?", type: "quiz", gen: bankQ("truth") }] },
+  { id: "truth", title: "True or False", teacher: "pinocchio", music: "puppet", activities: [
+    { id: "tf", title: "T or F Quick Facts", type: "quiz", gen: genTrueFalse, baby: rng => genTrueFalse(rng, -1) },
+    { id: "truth", title: "Pinocchio's Tall Tales", type: "quiz", gen: tallTale, baby: rng => tallTale(rng, 0) }] },
   { id: "review", title: "Whirlwind Review", teacher: "zuzu", music: "whirl", activities: [
     { id: "spin", title: "Spin the Whirlwind", type: "review" }] }
 ];
@@ -499,11 +594,12 @@ var PAIR_SETS = {
   words: { title: "Words", match: "same", items: ["cat", "sun", "frog", "star", "cake", "boat", "moon", "fish", "tree", "duck", "kite", "bus"] },
   numbers: { title: "Numbers", match: "pair", items: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => [String(n), numberWord(n)]), sayA: n => "the number " + n, sayB: w => "the word " + w + ", spelled " + spellOut(w) }
 };
-var PAIR_COUNT = [4, 6, 8, 10];
+var PAIR_COUNT = [3, 4, 6, 8, 10];
+// lv is the player's level, 0 (ages 1 to 2) to 4 (grown-ups).
 function newPairs(setId, lv, rng) {
   const set = PAIR_SETS[setId];
   let setUse = set;
-  if (setId === "numbers" && lv >= 2) setUse = { match: "pair", items: [[2, 6], [3, 4], [4, 5], [5, 5], [6, 7], [7, 8], [8, 9], [9, 6], [3, 7], [12, 3], [6, 6], [11, 4]].map(p => [p[0] + " × " + p[1], String(p[0] * p[1])]), sayA: s => s.replace("×", "times"), sayB: s => s };
+  if (setId === "numbers" && lv >= 3) setUse = { match: "pair", items: [[2, 6], [3, 4], [4, 5], [5, 5], [6, 7], [7, 8], [8, 9], [9, 6], [3, 7], [12, 3], [6, 6], [11, 4]].map(p => [p[0] + " × " + p[1], String(p[0] * p[1])]), sayA: s => s.replace("×", "times"), sayB: s => s };
   const n = Math.min(PAIR_COUNT[lv], setUse.items.length);
   const chosen = sample(rng, setUse.items, n);
   const cards = [];
@@ -517,7 +613,7 @@ function newPairs(setId, lv, rng) {
     }
   });
   const deal = shuffle(rng, cards).map(c => Object.assign(c, { up: false, done: false }));
-  return { set: setId, cards: deal, first: -1, second: -1, moves: 0, found: 0, total: n, cols: n <= 4 ? 4 : n <= 6 ? 4 : n <= 8 ? 4 : 5 };
+  return { set: setId, cards: deal, first: -1, second: -1, moves: 0, found: 0, total: n, cols: n === 3 ? 3 : n <= 8 ? 4 : 5 };
 }
 function cardName(g, i) {
   const c = g.cards[i];
@@ -570,11 +666,11 @@ function nextQuestion(round) {
   let q;
   if (round.review) {
     const pa = pick(round.rng, reviewPool().filter(p => !p[1].gen.name || p[1].id !== "music"));
-    q = pa[1].gen(round.rng, round.level); q.from = pa[0].teacher;
+    q = makeQuestion(pa[1], round); q.from = pa[0].teacher;
   } else if (round.list) {
     const e = round.list[round.n];
     q = choiceQ(round.rng, e[0], e[1], e.slice(2), { count: e.length - 1 });
-  } else q = act.gen(round.rng, round.level);
+  } else q = makeQuestion(act, round);
   void sub;
   round.q = q; round.n++; round.tries = 0; round.askedAt = Date.now();
   return q;
@@ -596,7 +692,7 @@ function answerQuestion(round, pickIndex, typed) {
     round.streak = 0; sound = "wrong";
     say = pick(round.rng, TRY_AGAIN) + " The answer is " + rightText + ".";
   }
-  if (q.explain && (!right || round.level >= 1)) say += " " + q.explain;
+  if (q.explain && (!right || round.level >= 2)) say += " " + q.explain;
   const done = round.n >= round.total;
   return { right: right, say: say, sound: sound, done: done, rightText: rightText };
 }
@@ -644,13 +740,15 @@ rhymes, shapes, telling time, nature, words, maps, puzzles and more. Every
 screen talks to you. You can turn the voice off in Settings.
 
 LEVELS
-Little Learner (ages 3 to 5), Kid (6 to 8), Big Kid (9 to 12) and Grown-up
-(13 and up). Pick your level in Settings. You can change it any time.
+Baby and Toddler (ages 1 to 2), Little Learner (ages 3 to 5), Kid (6 to 8),
+Big Kid (9 to 12) and Grown-up (13 and up). Baby and Toddler always has two
+big choices. Pick your level in Settings. You can change it any time.
 
 KEYS (WITH A KEYBOARD)
 Tab and the arrow keys move. Enter or Space presses a button.
 1 to 9: choose an answer.   R: repeat the question.   L: listen to the sounds again.
 N: next question.   Escape: go back.
+T or F: answer true or false, in True or False.
 F1: this help.   F2: voice on or off.   F3: sound effects on or off.   F4: music on or off.
 
 ON A PHONE
@@ -672,6 +770,10 @@ Button the rag dolls, Pip the Songbird, Jasper Jackrabbit, Hubert Bumbleton
 the hunter and Zuzu the Whirlwind Wombat.
 Classic characters from old public domain books: Mother Goose, Peter Rabbit,
 Alice and the White Rabbit, Dorothy and the Scarecrow, and Pinocchio.
+
+TRUE OR FALSE
+Pinocchio says something. Is it true, or false? Press T for true or F for
+false, or choose the True or False button.
 
 Sona Toon School is free software under the GNU Affero General Public License,
 version 3 or later. Copyright (C) 2026 Carol and Josh (jhdrummer3).`;

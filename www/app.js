@@ -9,8 +9,16 @@ const KEY = "toonschool";
 function load() { try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && v.users) return v; } catch (e) { /* none yet */ } return { last: null, users: {} }; }
 const P = load();
 function persist() { if (!user) return; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { say("Could not save. The storage for this app may be full.", true); } }
-const DEFAULTS = { speech: true, voices: true, rate: 1, sounds: true, effectsVolume: 90, music: true, musicVolume: 30, level: 1, contrast: false, big: false, pictures: true };
-function fillSettings(s) { s = s || {}; for (const k in DEFAULTS) if (!(k in s)) s[k] = DEFAULTS[k]; s.level = Math.max(0, Math.min(3, s.level | 0)); return s; }
+const DEFAULTS = { speech: true, voices: true, rate: 1, sounds: true, effectsVolume: 90, music: true, musicVolume: 30, level: 2, contrast: false, big: false, pictures: true, levels5: true };
+function fillSettings(s) {
+  s = s || {};
+  // Version 1.0 had four levels; 1.1 added Baby and Toddler first, so older levels move up one.
+  if (s.level !== undefined && !s.levels5) s.level++;
+  s.levels5 = true;
+  for (const k in DEFAULTS) if (!(k in s)) s[k] = DEFAULTS[k];
+  s.level = Math.max(0, Math.min(LEVELS.length - 1, s.level | 0));
+  return s;
+}
 let user = null, signedIn = false, S = fillSettings({}), guest = newProgress();
 const prof = () => user ? P.users[user] : null;
 function progress() { const p = prof(); if (!p) return guest; p.progress = fixProgress(p.progress); return p.progress; }
@@ -160,7 +168,7 @@ function signIn(n) {
 function newPlayerPage() {
   const name = el("input", { type: "text", id: "nm", maxlength: "30", autocomplete: "off" });
   const pw = el("input", { type: "password", id: "p1", autocomplete: "new-password" }), pw2 = el("input", { type: "password", id: "p2", autocomplete: "new-password" });
-  const lv = el("select", { id: "lv" }); LEVELS.forEach((L, i) => { const o = el("option", { value: String(i), text: L.name + ", " + L.ages }); if (i === 1) o.selected = true; lv.appendChild(o); });
+  const lv = el("select", { id: "lv" }); LEVELS.forEach((L, i) => { const o = el("option", { value: String(i), text: L.name + ", " + L.ages }); if (i === 2) o.selected = true; lv.appendChild(o); });
   const make = btn("Make my player", async () => {
     const n = name.value.trim(); let err = "";
     if (!n) err = "Type your name first.";
@@ -207,10 +215,11 @@ function subjectPage(s) {
   page("subject", s.title + " with " + t.name, [p_(t.hello), ...acts, btn("Back to the school menu", () => homePage())], acts[0], () => homePage());
   say(t.hello + " Choose an activity: " + s.activities.map(a => a.title).join(", ") + ".", true, s.teacher);
 }
+const q_tf = a => a.id === "tf" || a.id === "truth";
 function startActivity(s, a) {
   sub = s; act = a;
   const p = progress(); p.last = { sub: s.id, act: a.id }; persist();
-  if (a.type === "quiz" || a.type === "review") { round = newRound(s, a, S.level, rng); askNext((a.type === "review" ? "Zuzu spins questions from every subject! Answer fast for a speedy bonus. " : "Let's play " + a.title + "! ") + "Ten questions."); }
+  if (a.type === "quiz" || a.type === "review") { round = newRound(s, a, S.level, rng); askNext((a.type === "review" ? "Zuzu spins questions from every subject! Answer fast for a speedy bonus. " : "Let's play " + a.title + "! ") + (q_tf(a) ? "Ten questions. Press T for true or F for false." : "Ten questions.")); }
   else if (a.type === "pairs") startPairs();
   else if (a.type === "pages") startPages(a.pages(), 0, null);
   else if (a.type === "stories") storiesPage();
@@ -227,7 +236,8 @@ function playListen(q, delay) { const g = ++listenGen; for (const [snd, ms] of q
 function speakQuestion(intro) {
   const q = round.q, who = q.from || round.teacher;
   let text = (intro ? intro + " " : "") + "Question " + round.n + ". " + q.ask;
-  if (q.type !== "type") text += " " + q.choices.map((c, i) => (i + 1) + ": " + choiceSpeech(q, c) + ".").join(" ");
+  if (q.tf) text += " Press T for true, or F for false.";
+  else if (q.type !== "type") text += " " + q.choices.map((c, i) => (i + 1) + ": " + choiceSpeech(q, c) + ".").join(" ");
   say(text, true, who);
   if (q.listen) playListen(q, Math.min(9000, 1500 + q.ask.length * 55));
 }
@@ -244,7 +254,11 @@ function askNext(intro) {
     focus = typeBox;
   } else {
     const grid = el("div", { cls: "choices" });
-    q.choices.forEach((c, i) => { const b = btn((i + 1) + ". " + c, () => answer(i), null, (i + 1) + ", " + choiceSpeech(q, c)); choiceBtns.push(b); grid.appendChild(b); });
+    q.choices.forEach((c, i) => {
+      // True or False: the T and F keys answer.
+      const b = q.tf ? btn(i === 0 ? "T. True" : "F. False", () => answer(i), null, i === 0 ? "T, True" : "F, False") : btn((i + 1) + ". " + c, () => answer(i), null, (i + 1) + ", " + choiceSpeech(q, c));
+      choiceBtns.push(b); grid.appendChild(b);
+    });
     kids.push(grid); focus = choiceBtns[0];
   }
   nextSlot = el("div");
@@ -403,7 +417,8 @@ document.addEventListener("keydown", e => {
   if (pageId === "pairs") { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (d && moveCard(d[0], d[1])) { e.preventDefault(); return; } }
   if (pageId === "quiz" && round) {
     const q = round.q;
-    if (/^[1-9]$/.test(e.key) && q.choices && !answered) { const i = parseInt(e.key, 10) - 1; if (i < q.choices.length) { e.preventDefault(); answer(i); } return; }
+    if (q.tf && !answered && /^[tTfF]$/.test(e.key)) { e.preventDefault(); answer(e.key.toLowerCase() === "t" ? 0 : 1); return; }
+    if (/^[1-9]$/.test(e.key) && q.choices && !q.tf && !answered) { const i = parseInt(e.key, 10) - 1; if (i < q.choices.length) { e.preventDefault(); answer(i); } return; }
     if ((e.key === "l" || e.key === "L") && q.listen) { playListen(q); return; }
     if ((e.key === "n" || e.key === "N") && answered) { if (round.n >= round.total) endRound(); else askNext(""); return; }
     if (e.key === "r" || e.key === "R") { speakQuestion(""); return; }

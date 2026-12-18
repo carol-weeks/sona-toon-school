@@ -59,8 +59,20 @@ app.whenReady().then(async () => {
       }
       const u = saved().users.Sam;
       ok(u.progress.stars > 50 && u.progress.stickers.length >= 12 && u.progress.stories.length === STORIES.length, "progress saved: " + JSON.stringify(u.progress).slice(0, 200));
-      go("Settings"); const sel = document.querySelector("#s_level"); sel.value = "3"; sel.dispatchEvent(new Event("change")); go("Back");
-      ok(saved().users.Sam.settings.level === 3, "level saved");
+      go("Settings"); const sel = document.querySelector("#s_level"); sel.value = "0"; sel.dispatchEvent(new Event("change")); go("Back");
+      ok(saved().users.Sam.settings.level === 0, "level saved");
+      // Baby and Toddler: two choices. True or False: the T key answers.
+      go("True or False"); go("T or F Quick Facts");
+      ok(btns()[0].textContent === "T. True" && btns()[1].textContent === "F. False", "T and F buttons");
+      for (let i = 0; i < 10; i++) {
+        ok(round.q.choices.length === 2, "two choices for toddlers");
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: round.q.answer === 0 ? "t" : "f", bubbles: true }));
+        ok(answered, "T or F key answered");
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "n", bubbles: true }));
+      }
+      ok(document.title.startsWith("All done") && document.body.textContent.includes("10 out of 10"), "true or false by keys: " + document.body.textContent.slice(0, 120));
+      go("The school menu");
+      go("Math"); go("Carrot Quick Math"); ok(round.q.choices.length === 2, "toddler math"); go("Back to menu"); go("Back to the school menu");
       go("My stars and stickers"); ok(document.body.textContent.includes("Trophies"), "progress page"); go("Back");
       go("Help"); ok(document.body.textContent.includes("MATCHING PAIRS"), "help"); go("Back");
       document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); ok(document.title.startsWith("Who is learning"), "escape signs out to the start");

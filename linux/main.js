@@ -30,7 +30,7 @@ const SILENT = !!GLib.getenv("SONA_TOON_SILENT");
 const CONFIG_DIR = GLib.build_filenamev([GLib.get_user_config_dir(), "sona-toon-school"]);
 const PROFILES = GLib.build_filenamev([CONFIG_DIR, "profiles.json"]);
 const DEFAULTS = { speech: true, speakMenus: null, voices: true, rate: 165, sounds: true, effectsVolume: 90, music: true, musicVolume: 30,
-  level: 1, contrast: false, large: false, pictures: true, autoNext: false };
+  level: 2, contrast: false, large: false, pictures: true, autoNext: false, levels5: true };
 function loadStore() { try { const st = JSON.parse(readText(PROFILES)); st.users = st.users || {}; return st; } catch (e) { return { last: null, users: {} }; } }
 function saveStore(st) { try { GLib.mkdir_with_parents(CONFIG_DIR, 0o700); GLib.file_set_contents(PROFILES, JSON.stringify(st, null, 1)); GLib.chmod(PROFILES, 0o600); } catch (e) { /* not saved */ } }
 function hashPin(pin, salt) { return GLib.compute_checksum_for_string(GLib.ChecksumType.SHA256, salt + ":" + pin, -1); }
@@ -39,12 +39,15 @@ function screenReaderRunning() {
 }
 function fillSettings(s) {
   s = s || {};
+  // Version 1.0 had four levels; 1.1 added Baby and Toddler first, so older levels move up one.
+  if (s.level !== undefined && !s.levels5) s.level++;
+  s.levels5 = true;
   for (const k in DEFAULTS) if (!(k in s)) s[k] = DEFAULTS[k];
   for (const k of Object.keys(s)) if (!(k in DEFAULTS)) delete s[k];
   // Instructions are always spoken (unless speech is off). Reading every button as
   // you move is on, unless a screen reader already does that.
   if (s.speakMenus === null) s.speakMenus = !screenReaderRunning();
-  s.level = Math.max(0, Math.min(3, s.level | 0));
+  s.level = Math.max(0, Math.min(NS.LEVELS.length - 1, s.level | 0));
   return s;
 }
 
@@ -285,7 +288,7 @@ class Win {
     const [nb, name] = this.entry("_Name:", false);
     const [pb, pin] = this.entry("_Password (you can leave it empty):", true);
     const [pb2, pin2] = this.entry("_Type the password again:", true);
-    let level = 1;
+    let level = 2;
     const [lb] = this.levelCombo(level, v => { level = v; });
     const make = this.button("_Make my player", () => {
       const n = name.get_text().trim();
@@ -357,7 +360,7 @@ class Win {
   startQuiz(s, a, round) {
     this.round = round || NS.newRound(s, a, this.settings.level, this.rng);
     this.sub = s; this.act = a;
-    const intro = round ? "" : (a.type === "review" ? "Zuzu spins questions from every subject! Answer fast for a speedy bonus. " : "Let's play " + a.title + "! ") + "Ten questions. Press a number or choose an answer. Press R to hear it again.";
+    const intro = round ? "" : (a.type === "review" ? "Zuzu spins questions from every subject! Answer fast for a speedy bonus. " : "Let's play " + a.title + "! ") + (a.id === "tf" || a.id === "truth" ? "Ten questions. Press T for true or F for false." : "Ten questions. Press a number or choose an answer.") + " Press R to hear it again.";
     this.askNext(intro);
   }
   askNext(intro) {
@@ -378,7 +381,9 @@ class Win {
       const flow = new Gtk.FlowBox({ selection_mode: Gtk.SelectionMode.NONE, max_children_per_line: q.choices.length <= 2 ? 2 : 4, homogeneous: true, column_spacing: 8, row_spacing: 8 });
       q.choices.forEach((c, i) => {
         const spoken = this.choiceSpeech(q, c);
-        const b = this.button("_" + (i + 1) + "  " + c.replace(/_/g, "__"), () => this.answer(i), null, (i + 1) + ", " + spoken);
+        // True or False: the T and F keys answer.
+        const b = q.tf ? this.button(i === 0 ? "_T  True" : "_F  False", () => this.answer(i), null, i === 0 ? "T, True" : "F, False")
+          : this.button("_" + (i + 1) + "  " + c.replace(/_/g, "__"), () => this.answer(i), null, (i + 1) + ", " + spoken);
         this.choiceButtons.push(b); flow.add(b);
       });
       widgets.push(flow); focus = this.choiceButtons[0];
@@ -401,7 +406,8 @@ class Win {
   speakQuestion(intro) {
     const r = this.round, q = r.q, who = q.from || r.teacher;
     let text = (intro ? intro + " " : "") + "Question " + r.n + ". " + q.ask;
-    if (q.choices && q.type !== "type") text += " " + q.choices.map((c, i) => (i + 1) + ": " + this.choiceSpeech(q, c) + ".").join(" ");
+    if (q.tf) text += " Press T for true, or F for false.";
+    else if (q.choices && q.type !== "type") text += " " + q.choices.map((c, i) => (i + 1) + ": " + this.choiceSpeech(q, c) + ".").join(" ");
     this.say(text, true, who);
     if (q.listen) this.playListen(q, Math.min(9000, 1500 + q.ask.length * 55));
   }
@@ -611,7 +617,8 @@ class Win {
     if (inEntry) return false;
     if (this.pageId === "quiz" && this.round) {
       const q = this.round.q;
-      if (/^[1-9]$/.test(name) && q.choices && !this.answered) { const i = parseInt(name, 10) - 1; if (i < q.choices.length) this.answer(i); return true; }
+      if (q.tf && !this.answered && (name === "t" || name === "T" || name === "f" || name === "F")) { this.answer(name.toLowerCase() === "t" ? 0 : 1); return true; }
+      if (/^[1-9]$/.test(name) && q.choices && !q.tf && !this.answered) { const i = parseInt(name, 10) - 1; if (i < q.choices.length) this.answer(i); return true; }
       if (name === "r" || name === "R") { this.repeatQuestion(); return true; }
       if ((name === "l" || name === "L") && q.listen) { this.playListen(q); return true; }
       if ((name === "n" || name === "N") && this.answered) { if (this.round.n >= this.round.total) this.endRound(); else this.askNext(""); return true; }
@@ -629,6 +636,9 @@ function selfTest(w) {
   const s = NS.SUBJECTS;
   w.subjectPage(s[0]); w.startQuiz(s[0], s[0].activities[1]); w.answer(0); w.askNext("");
   w.startQuiz(s[1], s[1].activities[1]);
+  const tf = NS.findSubject("truth"); w.settings.level = 0; w.startQuiz(tf, tf.activities[0]);
+  if (!(w.round.q.tf && w.choiceButtons.length === 2)) throw new Error("True or False needs T and F buttons");
+  w.answer(w.round.q.answer); if (w.round.score !== 1) throw new Error("T or F answer not counted"); w.settings.level = 2;
   w.startPairs(s[4], s[4].activities[0]); w.flip(0); w.flip(1);
   w.startPages(s[0], s[0].activities[0], s[0].activities[0].pages(), 0);
   w.storiesPage(s[3], s[3].activities[0]);
