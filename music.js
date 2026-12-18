@@ -37,13 +37,13 @@ function mcEvent(g, info) {
 }
 // Old songs that anyone may use (public domain). Keys are on the middle row.
 var MC_SONGS = [
-  { title: "Hot Cross Buns", ages: "for little ones", keys: "dsa dsa aaaa ssss dsa" },
-  { title: "Mary Had a Little Lamb", ages: "for little ones", keys: "dsasddd sss dgg dsasdddd ssdsa" },
-  { title: "Old MacDonald", ages: "for kids", keys: "gggsddshhjjg" },
-  { title: "Twinkle, Twinkle, Little Star", ages: "for kids", keys: "aagghhg ffddssa ggffdds ggffdds aagghhg ffddssa" },
-  { title: "Row, Row, Row Your Boat", ages: "for kids", keys: "aaasd dsdfg kkkgggdddaaa gfdsa" },
-  { title: "Ode to Joy, by Beethoven", ages: "for big kids and grown-ups", keys: "ddfggfdsaasddss ddfggfdsaasdsaa" },
-  { title: "Jingle Bells", ages: "for big kids and grown-ups", keys: "ddd ddd dgasd ffff fdddd dssdsg" }
+  { title: "Hot Cross Buns", ages: "easy, for every age", keys: "dsa dsa aaaa ssss dsa" },
+  { title: "Mary Had a Little Lamb", ages: "easy, for every age", keys: "dsasddd sss dgg dsasdddd ssdsa" },
+  { title: "Old MacDonald", ages: "easy, for every age", keys: "gggsddshhjjg" },
+  { title: "Twinkle, Twinkle, Little Star", ages: "medium, for every age", keys: "aagghhg ffddssa ggffdds ggffdds aagghhg ffddssa" },
+  { title: "Row, Row, Row Your Boat", ages: "medium, for every age", keys: "aaasd dsdfg kkkgggdddaaa gfdsa" },
+  { title: "Ode to Joy, by Beethoven", ages: "harder, for every age", keys: "ddfggfdsaasddss ddfggfdsaasdsaa" },
+  { title: "Jingle Bells", ages: "harder, for every age", keys: "ddd ddd dgasd ffff fdddd dssdsg" }
 ];
 var MC_SONG_KEYS = "asdfghjk";
 function mcSpeak(g, text) { return g.opts.voice ? 0.6 + text.length * 0.062 / Math.max(0.5, g.opts.rate || 1) : 0.8; }
@@ -59,6 +59,7 @@ function newMusicClass(mode, lv, rng, opts, songIndex) {
   return g;
 }
 function mcStart(g) {
+  if (g.mode === "free" && g.level === 0) return [mcSay("Let's make music! Press any key, and listen. Every key makes a different sound. Try lots of keys!")];
   if (g.mode === "free") {
     const text = "Free play! Every key on your keyboard makes a sound. The middle row, starting at A, is a piano. The top row has the in-between notes and chords. The bottom row plays low notes, and the number row plays drums and fun sounds. Up and Down change the instrument. Left and Right change how high or low. Have fun!";
     return [mcSay(text)];

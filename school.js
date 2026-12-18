@@ -7,7 +7,7 @@
 // L. Frank Baum, Carlo Collodi, Mother Goose). No company's cartoon characters
 // are used.
 "use strict";
-var VERSION = "1.5.1";
+var VERSION = "1.6.0";
 
 // Level 0 is for babies and toddlers: two big choices and very simple ideas.
 // The other levels use the lesson makers below, which count their own levels
@@ -605,7 +605,9 @@ var MC_FACTS = [
   [["How many notes are in an octave, from C up to the next C?", "8", "5", "12"], ["How many keys does a full piano have?", "88", "52", "100"], ["What does piano mean as a music word?", "soft", "loud", "fast"],
    ["What is the beat speed of music called?", "tempo", "pitch", "melody"], ["Which note lasts the longest?", "a whole note", "a half note", "a quarter note"], ["What notes make a C major chord?", "C, E and G", "C, D and E", "C, F and A"]],
   [["What does allegro mean?", "fast and lively", "slow and calm", "very soft"], ["What does adagio mean?", "slow", "fast", "loud"], ["The lines of the treble clef staff, bottom to top, are...", "E, G, B, D, F", "F, A, C, E", "G, B, D, F, A"],
-   ["In 4/4 time, how many beats are in each measure?", "4", "3", "8"], ["Who wrote the Ode to Joy?", "Ludwig van Beethoven", "Wolfgang Amadeus Mozart", "Johann Sebastian Bach"], ["What is a minor chord often said to sound like?", "sad or serious", "always happy", "very loud"]]
+   ["In 4/4 time, how many beats are in each measure?", "4", "3", "8"], ["What is the interval from C up to G called?", "a perfect fifth", "a major third", "an octave"],
+   ["What is syncopation?", "accents on the off-beats", "playing very softly", "a fast ending"], ["On the circle of fifths, which key comes after C major?", "G major", "F major", "D minor"],
+   ["What does crescendo mean?", "getting louder little by little", "getting slower", "stopping suddenly"], ["Who wrote the Ode to Joy?", "Ludwig van Beethoven", "Wolfgang Amadeus Mozart", "Johann Sebastian Bach"], ["What is a minor chord often said to sound like?", "sad or serious", "always happy", "very loud"]]
 ];
 function genMusicFacts(rng, lv) { const e = pick(rng, MC_FACTS[lv]); return choiceQ(rng, e[0], e[1], e.slice(2), { count: lv === 0 ? 3 : 3 }); }
 // ---- True or False (Pinocchio). Answer T for true or F for false. ----------------------
@@ -959,6 +961,16 @@ choose. The phone's Back button goes back.
 MATCHING PAIRS
 Turn over two cards. If they match, they stay face up. If not, they turn back
 over, so remember where they were. Move with the arrow keys.
+
+SIGN IN AND SAVE PROGRESS
+In the school menu, Sign in and save progress shows who is playing. Progress
+saves by itself after every answer. You can save now, change your password, or
+switch players. A guest can make a player and keep the stars already earned.
+
+TIMERS
+Settings has "Timers in games". Turn it off and the Learning Arcade waits for
+you: answers wait above the basket, balloons and stones never run out of time,
+and Speed Spin is 20 statements with no clock.
 
 STARS, STICKERS AND TROPHIES
 Every round gives up to three stars. Your first star with a teacher puts that

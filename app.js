@@ -9,7 +9,7 @@ const KEY = "toonschool";
 function load() { try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && v.users) return v; } catch (e) { /* none yet */ } return { last: null, users: {} }; }
 const P = load();
 function persist() { if (!user) return; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { say("Could not save. The storage for this app may be full.", true); } }
-const DEFAULTS = { speech: true, voices: true, rate: 1, sounds: true, effectsVolume: 90, music: true, musicVolume: 30, level: 2, contrast: false, big: false, pictures: true, levels5: true };
+const DEFAULTS = { speech: true, voices: true, rate: 1, sounds: true, effectsVolume: 90, music: true, musicVolume: 30, level: 2, contrast: false, big: false, pictures: true, levels5: true, timers: true };
 function fillSettings(s) {
   s = s || {};
   // Version 1.0 had four levels; 1.1 added Baby and Toddler first, so older levels move up one.
@@ -170,7 +170,7 @@ function signIn(n) {
   page("password", "Password for " + n, [el("label", { for: "pw", text: "Password" }), inp, btn("Sign in", go), btn("Back", () => signInPage())], inp, () => signInPage());
   say("Type the password for " + n + ", then press Sign in.", true, "narrator");
 }
-function newPlayerPage() {
+function newPlayerPage(keepGuest) {
   const name = el("input", { type: "text", id: "nm", maxlength: "30", autocomplete: "off" });
   const pw = el("input", { type: "password", id: "p1", autocomplete: "new-password" }), pw2 = el("input", { type: "password", id: "p2", autocomplete: "new-password" });
   const lv = el("select", { id: "lv" }); LEVELS.forEach((L, i) => { const o = el("option", { value: String(i), text: L.name + ", " + L.ages }); if (i === 2) o.selected = true; lv.appendChild(o); });
@@ -182,7 +182,9 @@ function newPlayerPage() {
     if (err) { play("wrong"); say(err, true); return; }
     const salt = pw.value ? Math.random().toString(36).slice(2) + Date.now().toString(36) : "";
     const st = fillSettings({}); st.level = parseInt(lv.value, 10);
-    P.users[n] = { salt: salt, hash: salt ? await hashPin(pw.value, salt) : "", settings: st, progress: newProgress() };
+    // A guest who makes a player keeps the stars they already earned.
+    const keep = keepGuest && !user ? guest : newProgress();
+    P.users[n] = { salt: salt, hash: salt ? await hashPin(pw.value, salt) : "", settings: st, progress: keep };
     user = n; persist(); useProfile(n, true);
   });
   page("newplayer", "New player", [el("label", { for: "nm", text: "Your name" }), name, el("label", { for: "p1", text: "Password (you can leave it empty)" }), pw,
@@ -207,7 +209,7 @@ function homePage(greet) {
   let focus = null;
   if (p.last) { const s = findSubject(p.last.sub), a = s && findActivity(s.id, p.last.act); if (a) { focus = btn("Continue: " + a.title, () => startActivity(s, a), "Where you left off"); kids.push(focus); } }
   const subs = SUBJECTS.map(s => btn(s.title, () => subjectPage(s), "With " + CAST[s.teacher].full));
-  kids.push(...subs, btn("My stars and stickers", progressPage), btn("Settings", settingsPage), btn("Help", () => helpPage(() => homePage())), btn(user ? "Sign out" : "Sign in", () => signInPage()));
+  kids.push(...subs, btn("Sign in and save progress", accountPage, user ? "Signed in as " + user : "Playing as a guest"), btn("My stars and stickers", progressPage), btn("Settings", settingsPage), btn("Help", () => helpPage(() => homePage())), btn(user ? "Sign out" : "Sign in", () => signInPage()));
   page("home", user ? user + "'s School" : "Toon School", kids, focus || subs[0], () => signInPage());
   say((greet ? greet + " " : "") + "This is the school menu. Pick a subject to learn with a cartoon teacher. There are " + SUBJECTS.length + " subjects." + (p.last ? " Or choose Continue to go back where you left off." : "") + " You have " + p.stars + " stars.", true, "narrator");
 }
@@ -318,7 +320,7 @@ function stopArcade() { arc = null; if (arcTimer) { clearInterval(arcTimer); arc
 function startArcade() {
   const s = sub, a = act, info = ARCADE.find(x => x.id === a.game);
   stopArcade(); round = null; pairs = null;
-  const g = newArcade(a.game, S.level, rng, { voice: S.speech, rate: S.rate });
+  const g = newArcade(a.game, S.level, rng, { voice: S.speech, rate: S.rate, timer: S.timers });
   music(info.music);
   arcCanvas = el("canvas", { id: "arc", "aria-hidden": "true" });
   const box = el("div", { cls: "row arcbtns" });
@@ -501,6 +503,35 @@ function storiesPage() {
 }
 
 // ---- Progress, settings, help -------------------------------------------------------------------
+// ---- Sign in and save progress ----------------------------------------------------------------
+function accountPage() {
+  setScene("button", { kind: "big", value: "★ " + progress().stars });
+  const p = progress(), kids = [];
+  let text;
+  if (user) {
+    text = "You are signed in as " + user + ". Your stars, stickers, trophies, level and settings save by themselves after every answer. You have " + p.stars + " stars.";
+    kids.push(p_(text), btn("Save now", () => { persist(); play("star"); say("Saved! Everything is safe for " + user + ".", true, "narrator"); }), btn("Change my password", passwordPage), btn("Switch player", () => signInPage()), btn("Make a new player", () => newPlayerPage()));
+  } else {
+    text = "You are playing as a guest, so your progress is not saved yet. You have " + p.stars + " stars. Make a player to keep them.";
+    kids.push(p_(text), btn("Make a player and keep my stars", () => newPlayerPage(true)), btn("Sign in", () => signInPage()));
+  }
+  kids.push(btn("Back", () => homePage()));
+  page("account", "Sign in and save progress", kids, kids[1], () => homePage());
+  say("Sign in and save progress. " + text, true, "narrator");
+}
+function passwordPage() {
+  const u = P.users[user];
+  const old = el("input", { type: "password", id: "op" }), p1 = el("input", { type: "password", id: "np1" }), p2 = el("input", { type: "password", id: "np2" });
+  const go = async () => {
+    if (u.salt && await hashPin(old.value, u.salt) !== u.hash) { play("wrong"); say("The old password is not right.", true); return; }
+    if (p1.value !== p2.value) { play("wrong"); say("The two new passwords are not the same.", true); return; }
+    u.salt = p1.value ? Math.random().toString(36).slice(2) + Date.now().toString(36) : ""; u.hash = u.salt ? await hashPin(p1.value, u.salt) : "";
+    persist(); say(u.salt ? "Your new password is saved." : "Your password is removed.", true, "narrator"); accountPage();
+  };
+  const kids = (u.salt ? [el("label", { for: "op", text: "Old password" }), old] : []).concat([el("label", { for: "np1", text: "New password (empty for none)" }), p1, el("label", { for: "np2", text: "Type the new password again" }), p2, btn("Change password", go), btn("Back", accountPage)]);
+  page("password2", "Change my password", kids, u.salt ? old : p1, accountPage);
+  say("Change your password. " + (u.salt ? "Type your old password first." : "Type a new password, twice."), true, "narrator");
+}
 function progressPage() {
   setScene("button", { kind: "big", value: "★ " + progress().stars });
   const lines = progressText(progress(), S.level), back = btn("Back", () => homePage());
@@ -517,6 +548,7 @@ function settingsPage() {
   lv.addEventListener("change", () => { S.level = parseInt(lv.value, 10); save(); say("Level " + LEVELS[S.level].name + ", " + LEVELS[S.level].ages + ".", true); });
   page("settings", "Settings", [el("label", { for: "s_level", text: "Level" }), lv,
     check("Voice (instructions, questions and stories)", "speech"), check("Character voices", "voices"), range("Voice speed", "rate", 0.5, 2, 0.1),
+    check("Timers in games (off: no hurry, games wait for you)", "timers"),
     check("Sound effects", "sounds"), range("Effects volume", "effectsVolume", 0, 100, 5), check("Music", "music", refreshMusic),
     range("Music volume", "musicVolume", 0, 100, 5, () => { if (musicGain) musicGain.gain.value = S.musicVolume / 100; }),
     check("Show pictures", "pictures"), check("Large text", "big"), check("High contrast", "contrast"),

@@ -55,7 +55,8 @@ function sayEv(text, who, urgent) { return { say: text, who: who, urgent: urgent
 function sndEv(name, pan) { return { sound: name, pan: pan || 0 }; }
 function cheer(g) { return pick(g.rng, (CHEER_BY[g.teacher] || []).concat(CHEERS)); }
 
-// opts: { voice: true if speech is on, rate: speech speed, 1 is normal }
+// opts: { voice: true if speech is on, rate: speech speed, 1 is normal,
+//         timer: false to play with no time limits (a choice in Settings) }
 function newArcade(id, lv, rng, opts) {
   const info = arcadeInfo(id);
   const g = { id: id, level: lv, rng: rng, teacher: info.teacher, opts: opts || { voice: true, rate: 1 }, score: 0, right: 0, n: 0, total: 10,
@@ -86,12 +87,12 @@ function roundStart(g) {
     const text = head + q.ask + " " + (g.id === "stones" ? "Stones: " : "Falling: ") + laneList(g);
     ev.push(sayEv(text, q.from || g.teacher));
     g.phase = "ask"; g.wait = speakTime(g, text); g.t = 0;
-    g.limit = g.id === "catch" ? FALL_TIME[g.level] : STONE_TIME[g.level];
+    g.limit = g.id === "catch" ? FALL_TIME[g.level] : g.opts.timer === false ? 0 : STONE_TIME[g.level];
   } else {
     g.items = q.choices.map((c, i) => ({ label: c, right: i === q.answer, x: (i + 0.5) / q.choices.length, popped: false }));
     const text = "Question " + g.n + " of " + g.total + ". " + q.ask + " " + g.items.map((it, i) => (i + 1) + ": " + it.label + ".").join(" ");
     ev.push(sayEv(text, q.from || g.teacher));
-    g.phase = "ask"; g.wait = speakTime(g, text); g.t = 0; g.limit = RISE_TIME[g.level];
+    g.phase = "ask"; g.wait = speakTime(g, text); g.t = 0; g.limit = g.opts.timer === false ? 0 : RISE_TIME[g.level];
   }
   return ev;
 }
@@ -119,6 +120,8 @@ function finish(g, ev, summary) {
 // ---- True or False Speed Spin ------------------------------------------------------------------
 function spinNext(g) {
   const lv = g.level, r = g.rng;
+  // With no timer, the game is 20 statements instead of a countdown.
+  if (g.opts.timer === false && g.n >= 20) return finish(g, [], "You answered " + g.right + " of 20 right. " + g.score + " points.");
   const q = lv === 0 ? genTrueFalse(r, -1) : r() < 0.3 ? tallTale(r, Math.min(3, lv - 1)) : genTrueFalse(r, Math.min(3, lv - 1));
   g.q = q; g.n++; g.phase = "play"; g.btnVer++;
   return [sayEv(q.ask.replace(/^True or false\? /, ""), "zuzu")];
@@ -140,7 +143,7 @@ function arcadeTick(g, dt) {
   if (g.over) return ev;
   g.flash = Math.max(0, g.flash - dt);
   if (g.id === "echo" && g.lit >= 0) { g.litT -= dt; if (g.litT <= 0) g.lit = -1; }
-  if (g.id === "spin" && g.phase !== "intro") {
+  if (g.id === "spin" && g.phase !== "intro" && g.opts.timer !== false) {
     const before = g.timeLeft; g.timeLeft -= dt;
     if (before > 10 && g.timeLeft <= 10) ev.push(sndEv("tick"), sayEv("Ten seconds left!", null, false));
     if (g.timeLeft <= 0) return finish(g, ev, "Time's up! You answered " + g.right + " right, out of " + (g.n - (g.phase === "play" ? 1 : 0)) + ". " + g.score + " points.");
@@ -166,10 +169,12 @@ function arcadeTick(g, dt) {
   if (g.phase === "go") {
     const prev = g.t; g.t += dt;
     if (g.id === "catch") {
-      const y = Math.min(1, g.t / g.limit); for (const it of g.items) it.y = y;
+      // With no timer, the answers stop just above the basket and wait for you.
+      const y = Math.min(g.opts.timer === false ? 0.85 : 1, g.t / g.limit); for (const it of g.items) it.y = y;
       // A soft tick each second, from the lane under your basket.
-      if (Math.floor(g.t) !== Math.floor(prev)) ev.push(sndEv("click", LANE_PAN[g.lane]));
+      if (Math.floor(g.t) !== Math.floor(prev) && y < 0.85) ev.push(sndEv("click", LANE_PAN[g.lane]));
       if (y >= 1) return catchNow(g, ev);
+      if (g.opts.timer === false && y >= 0.85 && prev < g.limit * 0.85) ev.push(sayEv("The answers are waiting. Press Down to catch.", null, false));
     } else if (g.limit) {
       if (g.limit - g.t <= 3 && g.limit - prev > 3) ev.push(sndEv("tick"), sayEv("Hurry!", null, false));
       if (g.t >= g.limit) return roundEnd(g, false, ev, g.id === "balloons" ? "The balloons floated away!" : "Too slow! Splash!");
@@ -250,7 +255,7 @@ function arcadeKey(g, a) {
   return ev;
 }
 function arcadeStatus(g) {
-  if (g.id === "spin") return g.right + " right, " + g.score + " points, " + Math.max(0, Math.ceil(g.timeLeft)) + " seconds left.";
+  if (g.id === "spin") return g.right + " right, " + g.score + " points, " + (g.opts.timer === false ? "statement " + g.n + " of 20." : Math.max(0, Math.ceil(g.timeLeft)) + " seconds left.");
   if (g.id === "echo") return "Longest tune: " + g.best + " notes. " + g.lives + (g.lives === 1 ? " try" : " tries") + " left.";
   if (g.id === "stones") return g.step + " of " + g.total + " jumps. " + g.lives + (g.lives === 1 ? " try" : " tries") + " left. " + g.score + " points.";
   return "Question " + g.n + " of " + g.total + ". " + g.right + " right, " + g.score + " points." + (g.id === "catch" ? " Your basket is in the " + LANE_NAMES[g.lane] + " lane." : "");
@@ -296,7 +301,7 @@ function arcadeDraw(g, p, w, h, contrast) {
     for (let k = 0; k < 6; k++) { const r = 30 + k * 12; p.ring(w / 2, h * 0.55, r, [0.75, 0.6, 0.4], 2); p.circle(w / 2 + Math.cos(a + k) * r, h * 0.55 + Math.sin(a + k) * r, 5, [0.6, 0.45, 0.3]); }
     PORTRAITS.zuzu(p, w / 2, h * 0.55, 0.55);
     const frac = Math.max(0, (g.timeLeft || 0) / SPIN_TIME[g.level]);
-    p.rect(20, h - 30, w - 40, 16, [0.85, 0.85, 0.85]); p.rect(20, h - 30, (w - 40) * frac, 16, frac < 0.2 ? [0.9, 0.2, 0.2] : [0.3, 0.75, 0.3]);
+    if (g.opts.timer !== false) p.rect(20, h - 30, w - 40, 16, [0.85, 0.85, 0.85]); if (g.opts.timer !== false) p.rect(20, h - 30, (w - 40) * frac, 16, frac < 0.2 ? [0.9, 0.2, 0.2] : [0.3, 0.75, 0.3]);
     p.text(g.score + " points", 20, 60, 20, ink, "left"); if (g.streak >= 3) p.text("Double points!", w - 20 - 150, 60, 20, [0.9, 0.3, 0.1], "left");
   } else if (g.id === "echo") {
     const pads = [["left", -1, 0, [0.9, 0.25, 0.3]], ["up", 0, -1, [0.3, 0.75, 0.35]], ["right", 1, 0, [0.3, 0.5, 0.95]], ["down", 0, 1, [1, 0.8, 0.15]]];
