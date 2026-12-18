@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Sona Toon School
+Comment=Learn reading, math, stories, manners and more with cartoon teachers, ages 1 to 38
+Exec=sona-toon-school
+Icon=org.sona.ToonSchool
+Terminal=false
+Categories=Education;Game;KidsGame;
+Keywords=learn;school;reading;math;kids;stories;accessible;
