@@ -97,13 +97,15 @@ var SOUNDS = {
   rustle: b => { noise(b, 0, 0.5, 0.15, -0.4, false, 4); noise(b, 0.15, 0.4, 0.1, 0.4, true, 8); },
   clink: b => { for (let i = 0; i < 2; i++) { tone(b, i * 0.18, 0.5, 2300 + i * 400, 2280 + i * 400, "sine", 0.18, i ? 0.3 : -0.3, "pluck"); tone(b, i * 0.18, 0.4, 3650 + i * 500, 3600 + i * 500, "sine", 0.08, 0, "pluck"); } },
   hoot: b => { tone(b, 0, 0.3, 420, 380, "sine", 0.3, -0.2, "", 0.01); tone(b, 0.38, 0.5, 400, 340, "sine", 0.3, -0.2, "", 0.012); noise(b, 0, 0.8, 0.02, 0, false, 3); },
+  splash: b => { noise(b, 0, 0.7, 0.35, 0, false, 5); noise(b, 0.05, 0.5, 0.15, -0.5, true, 9); noise(b, 0.1, 0.5, 0.15, 0.5, true, 9); tone(b, 0, 0.25, 500, 150, "sine", 0.2, 0, "pluck"); },
+  pop: b => { noise(b, 0, 0.06, 0.5, 0, true, 60); tone(b, 0, 0.08, 900, 300, "sine", 0.3, 0, "pluck"); },
   knock: b => { for (let i = 0; i < 3; i++) { tone(b, i * 0.16, 0.08, 400, 300, "tri", 0.4, 0, "pluck"); noise(b, i * 0.16, 0.03, 0.15, 0, true, 60); } }
 };
 // Notes for Pip's music game, and one tone per card in Matching Pairs.
 ["c", "d", "e", "f", "g", "a", "b"].forEach((n, i) => { const m = [60, 62, 64, 65, 67, 69, 71][i]; SOUNDS["note_" + n] = b => tone(b, 0, 0.5, mtof(m + 12), mtof(m + 12), "tri", 0.4, 0, "pluck"); });
 SOUNDS.note_c2 = b => tone(b, 0, 0.5, mtof(84), mtof(84), "tri", 0.4, 0, "pluck");
 for (let i = 0; i < 8; i++) SOUNDS["card" + i] = (j => b => { noise(b, 0, 0.05, 0.1, 0, true, 40); tone(b, 0.03, 0.25, mtof(72 + [0, 2, 4, 7, 9, 12, 14, 16][j]), mtof(72 + [0, 2, 4, 7, 9, 12, 14, 16][j]), "sine", 0.3, -0.7 + j * 0.2, "pluck"); })(i);
-var SOUND_LEN = { hoot: 0.95, fanfare: 2.3, applause: 1.8, whirl: 0.9, levelup: 1.4, hello: 1.3, tick: 1.0, rustle: 0.6, streak: 0.6, star: 0.5, wrong: 0.4, right: 0.7, boing: 0.5, honk: 0.65, knock: 0.5, sparkle: 0.9, page: 0.35, match: 0.5 };
+var SOUND_LEN = { splash: 0.8, pop: 0.3, hoot: 0.95, fanfare: 2.3, applause: 1.8, whirl: 0.9, levelup: 1.4, hello: 1.3, tick: 1.0, rustle: 0.6, streak: 0.6, star: 0.5, wrong: 0.4, right: 0.7, boing: 0.5, honk: 0.65, knock: 0.5, sparkle: 0.9, page: 0.35, match: 0.5 };
 var SOUND_NAMES = Object.keys(SOUNDS);
 function makeSound(name) {
   const b = sbuf(SOUND_LEN[name] || 0.6);

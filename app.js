@@ -136,6 +136,9 @@ function btn(label, fn, desc, aria) {
 }
 function page(id, title, kids, focus, back) {
   pageId = id; backFn = back || null;
+  if (id !== "arcade") stopArcade();
+  // The arcade has its own big picture, so the scene at the top is hidden there.
+  document.body.classList.toggle("arcading", id === "arcade");
   const m = $("main"); m.innerHTML = "";
   const h = el("h1", { text: title, tabindex: "-1" });
   m.appendChild(h); for (const k of kids) if (k) m.appendChild(k);
@@ -223,6 +226,7 @@ function startActivity(s, a) {
   else if (a.type === "pairs") startPairs();
   else if (a.type === "pages") startPages(a.pages(), 0, null);
   else if (a.type === "stories") storiesPage();
+  else if (a.type === "arcade") startArcade();
 }
 
 // ---- Quizzes -------------------------------------------------------------------------------
@@ -303,6 +307,45 @@ function celebrate(summary, stars, news, again, teacher) {
   const a = btn("Play again", again);
   page("done", "All done!", [p_(text), a, btn("Back to the subject", () => subjectPage(sub)), btn("The school menu", () => homePage())], a, () => subjectPage(sub));
   say(text, true, teacher);
+}
+
+// ---- The Learning Arcade ------------------------------------------------------------------------
+let arc = null, arcTimer = 0, arcLast = 0, arcBtns = [], arcVer = -1, arcDone = false, arcCanvas = null;
+function stopArcade() { arc = null; if (arcTimer) { clearInterval(arcTimer); arcTimer = 0; } }
+function startArcade() {
+  const s = sub, a = act, info = ARCADE.find(x => x.id === a.game);
+  stopArcade(); round = null; pairs = null;
+  const g = newArcade(a.game, S.level, rng, { voice: S.speech, rate: S.rate });
+  music(info.music);
+  arcCanvas = el("canvas", { id: "arc", "aria-hidden": "true" });
+  const box = el("div", { cls: "row arcbtns" });
+  // The game buttons stay in place; only their words change, so focus never jumps.
+  arcBtns = arcadeButtons(g).map(d => { const b = btn(d.label, () => arcAction(d.action)); box.appendChild(b); return b; });
+  const row = el("div", { cls: "row" }, [btn("Repeat", () => arcAction("repeat"), "Key R"), btn("Score", () => arcAction("status"), "Key S"), btn("Back to menu", () => subjectPage(s), "Key Escape")]);
+  page("arcade", info.title, [arcCanvas, box, row], arcBtns[0], () => subjectPage(s));
+  arc = g; arcVer = g.btnVer; arcDone = false;
+  runEvents(arcadeStart(g));
+  arcLast = performance.now();
+  arcTimer = setInterval(() => {
+    if (!arc) return;
+    const now = performance.now(), dt = Math.min(0.2, (now - arcLast) / 1000); arcLast = now;
+    runEvents(arcadeTick(arc, dt)); arcAfter();
+  }, 50);
+}
+function arcAction(a) { if (!arc) return; audio(); runEvents(arcadeKey(arc, a)); arcAfter(); }
+function runEvents(evs) { for (const e of evs) { if (e.sound) play(e.sound, e.pan); if (e.say) say(e.say, e.urgent, e.who); } }
+function arcAfter() {
+  const g = arc; if (!g) return;
+  if (g.btnVer !== arcVer) { arcVer = g.btnVer; arcadeButtons(g).forEach((d, i) => { if (arcBtns[i]) { arcBtns[i].textContent = d.label; arcBtns[i].removeAttribute("aria-label"); } }); }
+  const cv = arcCanvas, w = cv.clientWidth || 600, h = Math.round(Math.min(420, Math.max(260, w * 0.55))), r = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); cv.style.height = h + "px"; }
+  const c = cv.getContext("2d"); c.setTransform(r, 0, 0, r, 0, 0); arcadeDraw(g, canvasPen(c), w, h, S.contrast);
+  if (g.over && !arcDone) {
+    arcDone = true;
+    const s = sub, a = act, news = recordResult(progress(), "arcade/" + a.id, g.stars, a.teacher); persist();
+    setTimeout(() => { if (arc === g) celebrate(g.summary, g.stars, news, startArcade, a.teacher); }, 3500);
+    void s;
+  }
 }
 
 // ---- Matching pairs ---------------------------------------------------------------------------
@@ -421,6 +464,11 @@ document.addEventListener("keydown", e => {
   if (e.key === "F3") { e.preventDefault(); S.sounds = !S.sounds; persist(); say(S.sounds ? "Sound effects on." : "Sound effects off.", true); return; }
   if (e.key === "F4") { e.preventDefault(); S.music = !S.music; persist(); refreshMusic(); say(S.music ? "Music on." : "Music off.", true); return; }
   if (inInput) return;
+  if (pageId === "arcade" && arc) {
+    const map = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down", 1: "1", 2: "2", 3: "3", 4: "4", t: "t", T: "t", f: "f", F: "f", r: "repeat", R: "repeat", s: "status", S: "status" };
+    if (map[e.key]) { e.preventDefault(); arcAction(map[e.key]); }
+    return;
+  }
   if (pageId === "pairs") { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (d && moveCard(d[0], d[1])) { e.preventDefault(); return; } }
   if (pageId === "quiz" && round) {
     const q = round.q;
@@ -435,7 +483,7 @@ document.addEventListener("keydown", e => {
 document.addEventListener("pointerdown", () => audio(), { once: true });
 // Android: the Back button, and leaving the app.
 window.appBack = () => { if (backFn) { hush(); backFn(); return true; } return false; };
-window.appPause = () => { persist(); stopMusic(); song = null; };
+window.appPause = () => { persist(); stopMusic(); song = null; if (arc) subjectPage(sub); };
 
 applyLooks();
 signInPage(true);

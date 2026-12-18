@@ -7,7 +7,7 @@
 // L. Frank Baum, Carlo Collodi, Mother Goose). No company's cartoon characters
 // are used.
 "use strict";
-var VERSION = "1.3.0";
+var VERSION = "1.4.0";
 
 // Level 0 is for babies and toddlers: two big choices and very simple ideas.
 // The other levels use the lesson makers below, which count their own levels
@@ -687,6 +687,12 @@ function makeQuestion(act, round) {
 
 // ---- Subjects and activities -----------------------------------------------------------------
 var SUBJECTS = [
+  { id: "arcade", title: "Learning Arcade", teacher: "zuzu", music: "title", activities: [
+    { id: "catch", title: "Answer Catch", type: "arcade", game: "catch", teacher: "jasper" },
+    { id: "balloons", title: "Balloon Pop", type: "arcade", game: "balloons", teacher: "patch" },
+    { id: "stones", title: "Stepping Stones", type: "arcade", game: "stones", teacher: "biscuit" },
+    { id: "spin", title: "True or False Speed Spin", type: "arcade", game: "spin", teacher: "zuzu" },
+    { id: "echo", title: "Pip's Echo", type: "arcade", game: "echo", teacher: "pip" }] },
   { id: "letters", title: "Letters and Sounds", teacher: "pip", music: "pip", activities: [
     { id: "abc", title: "Learn the ABCs", type: "pages", pages: letterPages },
     { id: "find", title: "Find the Letter", type: "quiz", gen: genFindLetter },
@@ -944,6 +950,12 @@ Button the rag dolls, Pip the Songbird, Jasper Jackrabbit, Hubert Bumbleton
 the hunter, Zuzu the Whirlwind Wombat and Professor Hoot the Owl.
 Classic characters from old public domain books: Mother Goose, Peter Rabbit,
 Alice and the White Rabbit, Dorothy, the Scarecrow and the Tin Man, and Pinocchio.
+
+LEARNING ARCADE
+Five learning games: Answer Catch, Balloon Pop, Stepping Stones, True or False
+Speed Spin and Pip's Echo. Arrow keys move or jump, number keys pop balloons,
+T and F answer true or false. Every game also has buttons. S tells your score,
+R repeats. Sounds come from the left or right to show where things are.
 
 TRUE OR FALSE
 Pinocchio says something. Is it true, or false? Press T for true or F for
