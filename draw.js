@@ -50,6 +50,11 @@ var PORTRAITS = {
   scarecrow: (p, x, y, s) => { for (let i = -3; i <= 3; i++) p.line(x + i * 10 * s, y + 30 * s, x + i * 13 * s, y + 52 * s, [0.95, 0.8, 0.3], 3 * s); p.circle(x, y, 34 * s, [0.95, 0.88, 0.7]);
     p.poly([[x - 50 * s, y - 25 * s], [x + 50 * s, y - 25 * s], [x + 22 * s, y - 35 * s], [x + 10 * s, y - 70 * s], [x - 15 * s, y - 70 * s], [x - 22 * s, y - 35 * s]], [0.5, 0.35, 0.6]);
     eyes(p, x, y - 4 * s, s, 12); p.poly([[x - 5 * s, y + 4 * s], [x + 5 * s, y + 4 * s], [x, y + 12 * s]], [1, 0.5, 0.2]); smile(p, x, y + 16 * s, s, 12); },
+  tinman: (p, x, y, s) => { const tin = CAST.tinman.color, dark = [0.55, 0.58, 0.62];
+    p.poly([[x - 22 * s, y - 30 * s], [x + 22 * s, y - 30 * s], [x + 4 * s, y - 52 * s], [x + 4 * s, y - 70 * s], [x - 4 * s, y - 70 * s], [x - 4 * s, y - 52 * s]], dark);
+    p.rect(x - 32 * s, y - 32 * s, 64 * s, 62 * s, tin); for (const d of [-1, 1]) { p.circle(x + d * 28 * s, y - 26 * s, 2.5 * s, dark); p.circle(x + d * 28 * s, y + 24 * s, 2.5 * s, dark); }
+    eyes(p, x, y - 10 * s, s, 12); p.poly([[x - 3 * s, y], [x + 3 * s, y], [x, y + 9 * s]], dark); smile(p, x, y + 14 * s, s, 9);
+    p.rect(x - 24 * s, y + 30 * s, 48 * s, 22 * s, tin); p.circle(x - 4 * s, y + 38 * s, 5 * s, [0.9, 0.15, 0.25]); p.circle(x + 4 * s, y + 38 * s, 5 * s, [0.9, 0.15, 0.25]); p.poly([[x - 9 * s, y + 39 * s], [x + 9 * s, y + 39 * s], [x, y + 49 * s]], [0.9, 0.15, 0.25]); },
   pinocchio: (p, x, y, s) => { const c = CAST.pinocchio.color; p.circle(x, y, 34 * s, c); p.rect(x + 20 * s, y + 2 * s, 38 * s, 7 * s, [0.8, 0.55, 0.3]); p.rect(x - 34 * s, y - 40 * s, 68 * s, 16 * s, [0.9, 0.2, 0.2]); p.circle(x, y - 40 * s, 22 * s, [0.9, 0.2, 0.2]);
     eyes(p, x, y - 6 * s, s, 12); smile(p, x, y + 16 * s, s, 9); p.circle(x - 22 * s, y + 10 * s, 6 * s, [1, 0.5, 0.45]); p.rect(x - 30 * s, y + 32 * s, 60 * s, 20 * s, [0.95, 0.85, 0.2]); p.rect(x - 10 * s, y + 32 * s, 20 * s, 8 * s, [0.2, 0.3, 0.8]); }
 };

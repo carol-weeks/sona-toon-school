@@ -95,6 +95,7 @@ var SOUNDS = {
   sparkle: b => { for (let i = 0; i < 7; i++) tone(b, i * 0.06, 0.4, mtof(88 + (i * 5) % 12), mtof(88 + (i * 5) % 12), "sine", 0.12, i % 2 ? 0.6 : -0.6, "pluck"); },
   tick: b => { for (let i = 0; i < 4; i++) { tone(b, i * 0.25, 0.03, 2000, 1800, "square", 0.15, i % 2 ? 0.4 : -0.4, "pluck"); } },
   rustle: b => { noise(b, 0, 0.5, 0.15, -0.4, false, 4); noise(b, 0.15, 0.4, 0.1, 0.4, true, 8); },
+  clink: b => { for (let i = 0; i < 2; i++) { tone(b, i * 0.18, 0.5, 2300 + i * 400, 2280 + i * 400, "sine", 0.18, i ? 0.3 : -0.3, "pluck"); tone(b, i * 0.18, 0.4, 3650 + i * 500, 3600 + i * 500, "sine", 0.08, 0, "pluck"); } },
   knock: b => { for (let i = 0; i < 3; i++) { tone(b, i * 0.16, 0.08, 400, 300, "tri", 0.4, 0, "pluck"); noise(b, i * 0.16, 0.03, 0.15, 0, true, 60); } }
 };
 // Notes for Pip's music game, and one tone per card in Matching Pairs.
@@ -130,6 +131,7 @@ var MUSIC = {
   puzzle: { bpm: 100, key: 1, chords: "Dm G C Am Dm G C C", lead: "tri", seed: 138, drums: "k---s-h-k---s-h-", pad: "organ" },
   puppet: { bpm: 132, key: 0, chords: "C G C G F C G C", lead: "pulse", seed: 149, drums: "k-s-k-s-k-s-k-s-", pad: "tri", bounce: true },
   whirl: { bpm: 168, key: 2, chords: "C Am F G C Am F G", lead: "square", seed: 150, drums: "kshskshskshskshs", pad: "saw", high: true },
+  heart: { bpm: 92, key: 3, chords: "C Am F G C F G C", lead: "sine", seed: 172, drums: "k---s---k---s---", pad: "tri", soft: true },
   celebrate: { bpm: 140, key: 7, chords: "C F G C F G C C", lead: "saw", seed: 161, drums: "k-hsk-hsk-hsk-hs", pad: "organ", bounce: true }
 };
 var MUSIC_NAMES = Object.keys(MUSIC);

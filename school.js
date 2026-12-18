@@ -7,7 +7,7 @@
 // L. Frank Baum, Carlo Collodi, Mother Goose). No company's cartoon characters
 // are used.
 "use strict";
-var VERSION = "1.1.0";
+var VERSION = "1.2.0";
 
 // Level 0 is for babies and toddlers: two big choices and very simple ideas.
 // The other levels use the lesson makers below, which count their own levels
@@ -49,6 +49,8 @@ var CAST = {
     hello: "Hi, I'm Dorothy, from Kansas. I've been all over the map. Let's explore the world!" },
   scarecrow: { name: "the Scarecrow", full: "the Scarecrow", pitch: -15, rate: 0.95, color: [0.9, 0.75, 0.35], call: "rustle", kind: "classic",
     hello: "Hello there! I'm the Scarecrow. I'm stuffed with straw, but I love a good puzzle for my brain." },
+  tinman: { name: "the Tin Man", full: "the Tin Man from Oz", pitch: -20, rate: 0.95, color: [0.75, 0.78, 0.82], call: "clink", kind: "classic",
+    hello: "Hello, friend! I'm the Tin Man. I went looking for a heart, and I learned that kindness and good manners come from the heart. Let's practice them together!" },
   pinocchio: { name: "Pinocchio", full: "Pinocchio", pitch: 30, rate: 1.05, color: [0.85, 0.6, 0.35], call: "knock", kind: "classic",
     hello: "Hello! I'm Pinocchio, a wooden boy. My nose grows when a tale is tall. Is it true, or a tall tale?" }
 };
@@ -444,6 +446,54 @@ function genPattern(rng, lv) {
   return choiceQ(rng, "Riddle! " + rid[0], rid[1], rid.slice(2), { count: 3 });
 }
 
+// ---- Manners and kindness (the Tin Man) -------------------------------------------------
+var MAGIC_WORDS = [
+  [["When you want a cookie, you say...", "please", "gimme", "go away"], ["When someone gives you a present, you say...", "thank you", "more", "no"], ["When you bump into someone, you say...", "sorry", "ha ha", "move"],
+   ["When someone says thank you, you say...", "you're welcome", "what", "bye"], ["When you see a friend, you say...", "hello", "shoo", "nothing"], ["When someone sneezes, you can say...", "bless you", "yuck", "be quiet"],
+   ["When you leave a friend's house, you say...", "goodbye, and thank you", "nothing", "I'm bored"], ["When you need help, you ask...", "can you help me, please?", "do it now!", "you have to"]],
+  [["You need to walk past someone in a narrow hall. What do you say?", "excuse me", "out of my way", "nothing, just push"], ["A grown-up is talking, and you need them. What should you do?", "say excuse me, then wait", "shout their name", "pull their arm"],
+   ["You want to borrow a friend's crayon. What do you say?", "may I please borrow your crayon?", "give me that", "I'm taking this"], ["You lost a game. What is a good thing to say?", "good game!", "that's not fair!", "you cheated"],
+   ["A friend shares a snack with you. What do you say?", "thank you for sharing", "is that all?", "I don't like it"], ["Someone holds the door for you. What do you say?", "thank you", "finally", "nothing"],
+   ["You burped at the table. What do you say?", "excuse me", "do it again", "nothing"], ["You answer the phone at home. What is polite to say?", "hello, who's calling, please?", "what do you want?", "yeah?"]],
+  [["A new kid sits alone at lunch. What is the kind thing to do?", "invite them to sit with you", "ignore them", "point and whisper"], ["At a friend's dinner, you get food you don't like. What is polite?", "try a little, and say no, thank you, kindly", "say yuck loudly", "feed it to the dog"],
+   ["In a group project, you disagree with an idea. What should you say?", "I see your point, but what if we tried this?", "that's a dumb idea", "nothing, then do it your way"], ["You forgot a friend's birthday. What should you do?", "say sorry, and do something kind to make it right", "pretend you didn't forget", "blame someone else"],
+   ["Someone is talking to you. How do you show you're listening?", "look at them and let them finish", "look at your phone", "talk over them"], ["You win a race. What is good sportsmanship?", "shake hands and say good race", "brag and tease the others", "run off without a word"],
+   ["You get a gift you don't like. What is polite?", "say thank you for thinking of me", "say I don't like it", "give it back"], ["You want to join a game that already started. What should you do?", "ask, can I play too?", "grab the ball", "tell them to start over for you"]],
+  [["What does R.S.V.P. on an invitation ask you to do?", "reply to say if you will come", "bring a present", "arrive early"], ["When setting a table, where does the fork usually go?", "on the left of the plate", "on the right of the plate", "on top of the glass"],
+   ["Where should your napkin go during a meal?", "on your lap", "around your neck", "on your chair"], ["What is a kind thing to say to someone whose loved one has died?", "I'm so sorry for your loss", "everyone dies eventually", "at least it's over"],
+   ["After a job interview, what is good manners?", "send a short thank-you note within a day or two", "call them every hour", "say nothing at all"], ["How should you start an email to a teacher or a boss?", "with a greeting, like Hello Ms. Lee", "with no greeting at all", "with hey you"],
+   ["Your phone rings during a dinner with others. What is polite?", "silence it, or excuse yourself to answer", "answer loudly at the table", "put it on speaker"], ["When you introduce two people, what helps them talk?", "say each name and something they have in common", "say nothing and walk away", "only say your own name"]]
+];
+var KIND_ACTS = [
+  [["Sharing your toys", true], ["Hitting your friend", false], ["Hugging a friend who is sad", true], ["Grabbing a toy away", false], ["Saying please", true], ["Pushing in the line", false], ["Helping pick up toys", true], ["Yelling in someone's ear", false]],
+  [["Taking turns on the swing", true], ["Laughing at someone who falls down", false], ["Helping clean up after a party", true], ["Cutting in line", false], ["Inviting someone to play", true], ["Calling someone a mean name", false], ["Saying thank you to the bus driver", true], ["Breaking a friend's toy and hiding it", false]],
+  [["Including the new kid in your game", true], ["Spreading a rumor about a classmate", false], ["Holding the door for the person behind you", true], ["Leaving someone out on purpose", false], ["Standing up for someone being teased", true], ["Writing a mean comment online", false], ["Telling the truth when you made a mistake", true], ["Copying a friend's homework without asking", false]],
+  [["Letting someone finish speaking before you reply", true], ["Posting a photo of a friend without asking", false], ["Offering your seat to an older person on the bus", true], ["Gossiping about a coworker", false], ["Writing a thank-you note for a gift", true], ["Ignoring a friend's messages for weeks with no word", false], ["Asking a quiet person what they think in a meeting", true], ["Taking credit for someone else's work", false]]
+];
+function genMagicWords(rng, lv) {
+  const e = pick(rng, MAGIC_WORDS[lv]);
+  return choiceQ(rng, e[0], e[1], e.slice(2), { count: 3, explain: "Good manners: " + e[1] + "." });
+}
+function genKind(rng, lv) {
+  const e = pick(rng, KIND_ACTS[lv]);
+  return { ask: "Kind, or unkind? " + e[0] + ".", choices: ["Kind", "Unkind"], answer: e[1] ? 0 : 1, explain: e[1] ? "That's kind, and it comes from the heart." : "That's unkind. It could hurt someone's feelings." };
+}
+var MANNERS_LESSONS = [
+  ["The Magic Words", ["Please and thank you are magic words. They make people feel happy and respected.", "Say please when you ask for something. Say thank you when you get it.", "When someone thanks you, say you're welcome."]],
+  ["Saying Hello and Goodbye", ["When you meet someone, smile, look at them, and say hello.", "Grown-ups may like a handshake. Friends may like a wave.", "When you leave, say goodbye, and thank you if you were a guest."]],
+  ["Taking Turns", ["Taking turns means everybody gets a chance.", "Wait for your turn on the slide, in a game, and when talking.", "If you have to wait, you can count, or cheer for your friend."]],
+  ["Saying Sorry", ["Everyone makes mistakes. When we hurt someone, we say sorry.", "A good sorry says what you did: I'm sorry I took your crayon.", "Then try to make it right, and try not to do it again."]],
+  ["Table Manners", ["Wash your hands before you eat.", "Chew with your mouth closed, and don't talk with food in your mouth.", "Ask, please pass the bread, instead of reaching across the table. Put your napkin on your lap."]],
+  ["Being a Good Listener", ["When someone talks, look at them and keep your body calm.", "Wait until they finish before you talk.", "You can nod, or ask a question, to show you care."]],
+  ["Being a Good Sport", ["Games are for fun. Play fair and follow the rules.", "If you win, say good game and don't brag.", "If you lose, say good game too, and try again next time."]],
+  ["Visiting a Friend's Home", ["Knock or ring the bell, and wait.", "Follow the family's rules, even if they are different from yours.", "Help clean up before you go, and say thank you for having me."]],
+  ["Phone and Online Manners", ["Answer the phone with hello, and speak clearly.", "Put your phone away during meals and when someone is talking to you.", "Online, only write what you would say to a person's face. Ask before you share a photo of someone."]],
+  ["Helping Others", ["Kind people notice when someone needs help.", "You can hold a door, carry a bag, or share a seat.", "Helping others is one of the best manners of all. It comes from the heart."]]
+];
+function mannersPages() {
+  return MANNERS_LESSONS.map(m => ({ title: m[0], pic: { kind: "cast", value: "tinman" }, lines: m[1].map(t => ({ who: "tinman", text: t })) }));
+}
+
 // ---- True or False (Pinocchio). Answer T for true or F for false. ----------------------
 function tfQ(statement, isTrue, explain, extra) {
   const q = { ask: "True or false? " + statement, choices: ["True", "False"], answer: isTrue ? 0 : 1, tf: true };
@@ -554,6 +604,11 @@ var SUBJECTS = [
   { id: "stories", title: "Story Time", teacher: "patch", music: "story", activities: [
     { id: "read", title: "Read a Story", type: "stories" },
     { id: "rhymes", title: "Nursery Rhymes", type: "pages", pages: rhymePages, teacher: "goose" }] },
+  { id: "manners", title: "Manners and Kindness", teacher: "tinman", music: "heart", activities: [
+    { id: "magic", title: "Magic Words", type: "quiz", gen: genMagicWords },
+    { id: "kind", title: "Kind or Unkind", type: "quiz", gen: genKind },
+    { id: "lessons", title: "Manners Lessons", type: "pages", pages: mannersPages },
+    { id: "pairs", title: "Manners Match", type: "pairs", set: "manners" }] },
   { id: "pairs", title: "Matching Pairs", teacher: "button", music: "pairs", activities: [
     { id: "animals", title: "Animal Friends", type: "pairs", set: "animals" },
     { id: "letters", title: "Big and Little Letters", type: "pairs", set: "letters" },
@@ -591,6 +646,9 @@ var PAIR_SETS = {
   letters: { title: "Big and Little Letters", match: "pair", items: "ABCDEFGHIJKLMNOPRSTW".split("").map(L => [L, L.toLowerCase()]), sayA: L => "capital " + L, sayB: l => "small " + l.toUpperCase() },
   rhymes: { title: "Rhyme Time", match: "pair", items: [["cat", "hat"], ["dog", "frog"], ["sun", "bun"], ["bee", "tree"], ["cake", "snake"], ["star", "car"], ["moon", "spoon"], ["bear", "chair"], ["kite", "night"], ["goat", "boat"], ["mouse", "house"], ["fox", "box"]] },
   opposites: { title: "Opposites", match: "pair", items: [["hot", "cold"], ["big", "small"], ["up", "down"], ["day", "night"], ["fast", "slow"], ["happy", "sad"], ["open", "closed"], ["wet", "dry"], ["loud", "quiet"], ["full", "empty"], ["old", "new"], ["in", "out"]] },
+  manners: { title: "Manners Match", match: "pair", items: [["someone sneezes", "bless you"], ["you get a present", "thank you"], ["you bump into someone", "sorry"], ["you ask for something", "please"],
+    ["someone says thank you", "you're welcome"], ["you meet a friend", "hello"], ["you leave a party", "goodbye, thank you"], ["you need to get past", "excuse me"], ["you lose a game", "good game"], ["a friend is sad", "can I help?"]],
+    sayA: t => "When " + t, sayB: t => "Say: " + t },
   words: { title: "Words", match: "same", items: ["cat", "sun", "frog", "star", "cake", "boat", "moon", "fish", "tree", "duck", "kite", "bus"] },
   numbers: { title: "Numbers", match: "pair", items: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => [String(n), numberWord(n)]), sayA: n => "the number " + n, sayB: w => "the word " + w + ", spelled " + spellOut(w) }
 };
@@ -769,7 +827,7 @@ New cartoon friends made for this game: Biscuit the Mystery Pup, Patch and
 Button the rag dolls, Pip the Songbird, Jasper Jackrabbit, Hubert Bumbleton
 the hunter and Zuzu the Whirlwind Wombat.
 Classic characters from old public domain books: Mother Goose, Peter Rabbit,
-Alice and the White Rabbit, Dorothy and the Scarecrow, and Pinocchio.
+Alice and the White Rabbit, Dorothy, the Scarecrow and the Tin Man, and Pinocchio.
 
 TRUE OR FALSE
 Pinocchio says something. Is it true, or false? Press T for true or F for
