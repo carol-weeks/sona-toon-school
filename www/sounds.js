@@ -96,13 +96,14 @@ var SOUNDS = {
   tick: b => { for (let i = 0; i < 4; i++) { tone(b, i * 0.25, 0.03, 2000, 1800, "square", 0.15, i % 2 ? 0.4 : -0.4, "pluck"); } },
   rustle: b => { noise(b, 0, 0.5, 0.15, -0.4, false, 4); noise(b, 0.15, 0.4, 0.1, 0.4, true, 8); },
   clink: b => { for (let i = 0; i < 2; i++) { tone(b, i * 0.18, 0.5, 2300 + i * 400, 2280 + i * 400, "sine", 0.18, i ? 0.3 : -0.3, "pluck"); tone(b, i * 0.18, 0.4, 3650 + i * 500, 3600 + i * 500, "sine", 0.08, 0, "pluck"); } },
+  hoot: b => { tone(b, 0, 0.3, 420, 380, "sine", 0.3, -0.2, "", 0.01); tone(b, 0.38, 0.5, 400, 340, "sine", 0.3, -0.2, "", 0.012); noise(b, 0, 0.8, 0.02, 0, false, 3); },
   knock: b => { for (let i = 0; i < 3; i++) { tone(b, i * 0.16, 0.08, 400, 300, "tri", 0.4, 0, "pluck"); noise(b, i * 0.16, 0.03, 0.15, 0, true, 60); } }
 };
 // Notes for Pip's music game, and one tone per card in Matching Pairs.
 ["c", "d", "e", "f", "g", "a", "b"].forEach((n, i) => { const m = [60, 62, 64, 65, 67, 69, 71][i]; SOUNDS["note_" + n] = b => tone(b, 0, 0.5, mtof(m + 12), mtof(m + 12), "tri", 0.4, 0, "pluck"); });
 SOUNDS.note_c2 = b => tone(b, 0, 0.5, mtof(84), mtof(84), "tri", 0.4, 0, "pluck");
 for (let i = 0; i < 8; i++) SOUNDS["card" + i] = (j => b => { noise(b, 0, 0.05, 0.1, 0, true, 40); tone(b, 0.03, 0.25, mtof(72 + [0, 2, 4, 7, 9, 12, 14, 16][j]), mtof(72 + [0, 2, 4, 7, 9, 12, 14, 16][j]), "sine", 0.3, -0.7 + j * 0.2, "pluck"); })(i);
-var SOUND_LEN = { fanfare: 2.3, applause: 1.8, whirl: 0.9, levelup: 1.4, hello: 1.3, tick: 1.0, rustle: 0.6, streak: 0.6, star: 0.5, wrong: 0.4, right: 0.7, boing: 0.5, honk: 0.65, knock: 0.5, sparkle: 0.9, page: 0.35, match: 0.5 };
+var SOUND_LEN = { hoot: 0.95, fanfare: 2.3, applause: 1.8, whirl: 0.9, levelup: 1.4, hello: 1.3, tick: 1.0, rustle: 0.6, streak: 0.6, star: 0.5, wrong: 0.4, right: 0.7, boing: 0.5, honk: 0.65, knock: 0.5, sparkle: 0.9, page: 0.35, match: 0.5 };
 var SOUND_NAMES = Object.keys(SOUNDS);
 function makeSound(name) {
   const b = sbuf(SOUND_LEN[name] || 0.6);
@@ -132,6 +133,7 @@ var MUSIC = {
   puppet: { bpm: 132, key: 0, chords: "C G C G F C G C", lead: "pulse", seed: 149, drums: "k-s-k-s-k-s-k-s-", pad: "tri", bounce: true },
   whirl: { bpm: 168, key: 2, chords: "C Am F G C Am F G", lead: "square", seed: 150, drums: "kshskshskshskshs", pad: "saw", high: true },
   heart: { bpm: 92, key: 3, chords: "C Am F G C F G C", lead: "sine", seed: 172, drums: "k---s---k---s---", pad: "tri", soft: true },
+  campus: { bpm: 108, key: -1, chords: "C G Am Em F C Dm G", lead: "organ", seed: 183, drums: "k-h-s-h-k-h-s-h-", pad: "sine" },
   celebrate: { bpm: 140, key: 7, chords: "C F G C F G C C", lead: "saw", seed: 161, drums: "k-hsk-hsk-hsk-hs", pad: "organ", bounce: true }
 };
 var MUSIC_NAMES = Object.keys(MUSIC);

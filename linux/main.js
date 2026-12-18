@@ -21,7 +21,7 @@ const WWW = GLib.getenv("SONA_TOON_WWW") || GLib.build_filenamev([HERE, "..", "w
 function readText(path) { const [, bytes] = GLib.file_get_contents(path); return new TextDecoder().decode(bytes); }
 const NS = (0, eval)(["school.js", "stories.js", "sounds.js", "draw.js"].map(f => readText(GLib.build_filenamev([WWW, f]))).join("\n;\n") +
   "\n;({ VERSION, LEVELS, CAST, SUBJECTS, STORIES, PAIR_SETS, makeRng, newRound, storyRound, nextQuestion, answerQuestion, roundStars, roundSummary, newPairs, flipCard, hideMiss, cardName, pairsStars," +
-  " newProgress, fixProgress, recordResult, progressText, findSubject, findActivity, teacherOf, SK, drawScene, HELP_TEXT })");
+  " newProgress, fixProgress, recordResult, progressText, findSubject, findActivity, teacherOf, SK, drawScene, drawWordPic, HELP_TEXT })");
 const VERSION = NS.VERSION;
 // Tests set SONA_TOON_SILENT so the app never speaks or plays sound.
 const SILENT = !!GLib.getenv("SONA_TOON_SILENT");
@@ -383,6 +383,7 @@ class Win {
         const spoken = this.choiceSpeech(q, c);
         // True or False: the T and F keys answer.
         const b = q.tf ? this.button(i === 0 ? "_T  True" : "_F  False", () => this.answer(i), null, i === 0 ? "T, True" : "F, False")
+          : q.pics && this.settings.pictures ? this.pictureButton(i, c)
           : this.button("_" + (i + 1) + "  " + c.replace(/_/g, "__"), () => this.answer(i), null, (i + 1) + ", " + spoken);
         this.choiceButtons.push(b); flow.add(b);
       });
@@ -397,6 +398,18 @@ class Win {
     const title = (this.act ? this.act.title : "Questions") + ": " + r.score + " right so far";
     this.page("quiz", title, widgets, focus);
     this.speakQuestion(intro);
+  }
+  // An answer button with a picture of the word above it (Picture Words).
+  pictureButton(i, word) {
+    const box = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, spacing: 4 });
+    const da = new Gtk.DrawingArea({ width_request: 150, height_request: 110 });
+    da.connect("draw", (_w, cr) => { NS.drawWordPic(cairoPen(cr), word, da.get_allocated_width(), da.get_allocated_height(), this.settings.contrast); cr.$dispose(); return false; });
+    const lab = Gtk.Label.new_with_mnemonic("_" + (i + 1) + "  " + word);
+    box.pack_start(da, true, true, 0); box.pack_start(lab, false, false, 0);
+    const b = new Gtk.Button(); b.add(box);
+    b.connect("clicked", () => { this.audio.play("click", 0, 0.5); this.answer(i); });
+    this.name(b, (i + 1) + ", " + word);
+    return b;
   }
   choiceSpeech(q, c) {
     if (q.spellChoices) return c + ", spelled " + c.toUpperCase().split("").join(", ");
@@ -644,6 +657,10 @@ function selfTest(w) {
   w.startQuiz(manners, manners.activities[1]); w.answer(w.round.q.answer);
   w.startPairs(manners, manners.activities[3]); w.startPages(manners, manners.activities[2], manners.activities[2].pages(), 0);
   w.startPages(s[0], s[0].activities[0], s[0].activities[0].pages(), 0);
+  const picw = NS.findSubject("words4kids"), college = NS.findSubject("college");
+  w.startQuiz(picw, picw.activities[1]); if (!w.round.q.pics) throw new Error("Picture Words needs picture answers"); w.answer(w.round.q.answer);
+  w.startPages(picw, picw.activities[0], picw.activities[0].pages(), 0);
+  w.settings.level = 5; w.startQuiz(college, college.activities[0]); w.answer(w.round.q.answer); w.startQuiz(college, college.activities[6]); w.settings.level = 2;
   const stories = NS.findSubject("stories"); w.storiesPage(stories, stories.activities[0]);
   w.progressPage(); w.settingsPage(); w.helpPage(() => {}); w.signInPage(); w.newProfilePage();
   print("SELFTEST OK " + NS.SUBJECTS.length + " subjects");

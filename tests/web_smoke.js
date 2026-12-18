@@ -72,6 +72,7 @@ app.whenReady().then(async () => {
       }
       ok(document.title.startsWith("All done") && document.body.textContent.includes("10 out of 10"), "true or false by keys: " + document.body.textContent.slice(0, 120));
       go("The school menu");
+      go("Picture Words"); go("Find the Picture"); ok(document.querySelectorAll("#main button canvas.wordpic").length === 2, "picture buttons for toddlers"); go("Back to menu"); go("Back to the school menu");
       go("Math"); go("Carrot Quick Math"); ok(round.q.choices.length === 2, "toddler math"); go("Back to menu"); go("Back to the school menu");
       go("My stars and stickers"); ok(document.body.textContent.includes("Trophies"), "progress page"); go("Back");
       go("Help"); ok(document.body.textContent.includes("MATCHING PAIRS"), "help"); go("Back");

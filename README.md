@@ -31,16 +31,24 @@ Settings, or with F3 and F4.
 - Brain Puzzles, with the Scarecrow.
 - True or False, with Pinocchio. T or F Quick Facts and Pinocchio's Tall Tales.
   Press T for true or F for false.
+- Picture Words, with Button. 29 simple words for kids, each with its own
+  picture: Learn Picture Words, Find the Picture, and What Is It? riddles.
+  Answer buttons show pictures, and every picture is also described in words.
+- College and Adult Learning, with Professor Hoot the Owl. College Vocabulary,
+  Word Roots, Money Smarts, Study Skills and College Life, Science and
+  Psychology, History and Government, Statistics and Logic, and Literature and
+  Writing.
 - Whirlwind Review, with Zuzu the Whirlwind Wombat: questions from every subject.
 
-There are five levels: Baby and Toddler (ages 1 to 2), Little Learner (ages 3
-to 5), Kid (6 to 8), Big Kid (9 to 12) and Grown-up (13 and up). Every activity
+There are six levels: Baby and Toddler (ages 1 to 2), Little Learner (ages 3
+to 5), Kid (6 to 8), Big Kid (9 to 12), Teen (13 to 17) and College and Adult
+(18 and up). Every activity
 changes with the level. Baby and Toddler always has two big choices, with
 animal sounds, counting to 3, day and night, and simple true or false.
 
 ## About the characters
 
-Biscuit, Patch, Button, Pip, Jasper, Hubert and Zuzu are new cartoon friends
+Biscuit, Patch, Button, Pip, Jasper, Hubert, Zuzu and Professor Hoot are new cartoon friends
 made for this game. Mother Goose, Peter Rabbit (Beatrix Potter, 1902), Alice and
 the White Rabbit (Lewis Carroll, 1865), Dorothy, the Scarecrow and the Tin Man
 (L. Frank Baum, 1900) and Pinocchio (Carlo Collodi, 1883) come from old books that are in

@@ -257,6 +257,13 @@ function askNext(intro) {
     q.choices.forEach((c, i) => {
       // True or False: the T and F keys answer.
       const b = q.tf ? btn(i === 0 ? "T. True" : "F. False", () => answer(i), null, i === 0 ? "T, True" : "F, False") : btn((i + 1) + ". " + c, () => answer(i), null, (i + 1) + ", " + choiceSpeech(q, c));
+      if (q.pics && S.pictures) {
+        // Picture Words: a picture of the word above its name. Screen readers skip the picture.
+        const cv = el("canvas", { width: "150", height: "110", "aria-hidden": "true", cls: "wordpic" });
+        b.insertBefore(cv, b.firstChild); b.insertBefore(el("br"), cv.nextSibling);
+        const r = window.devicePixelRatio || 1; cv.width = 150 * r; cv.height = 110 * r;
+        const cx = cv.getContext("2d"); cx.setTransform(r, 0, 0, r, 0, 0); drawWordPic(canvasPen(cx), c, 150, 110, S.contrast);
+      }
       choiceBtns.push(b); grid.appendChild(b);
     });
     kids.push(grid); focus = choiceBtns[0];

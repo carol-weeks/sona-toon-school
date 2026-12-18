@@ -33,3 +33,4 @@ body.contrast button { background: #000; color: #ff0; border-color: #ff0; }
 body.contrast button:focus-visible { background: #ff0; color: #000; }
 body.contrast .cards button.up, body.contrast .cards button.done, body.contrast button.right { background: #003; color: #fff; }
 body.contrast #status { background: #000; color: #fff; border-color: #ff0; }
+.wordpic { width: 150px; height: 110px; display: inline-block; border-radius: 10px; }
