@@ -7,7 +7,7 @@
 // L. Frank Baum, Carlo Collodi, Mother Goose). No company's cartoon characters
 // are used.
 "use strict";
-var VERSION = "1.4.1";
+var VERSION = "1.5.0";
 
 // Level 0 is for babies and toddlers: two big choices and very simple ideas.
 // The other levels use the lesson makers below, which count their own levels
@@ -54,6 +54,8 @@ var CAST = {
     hello: "Hello, friend! I'm the Tin Man. I went looking for a heart, and I learned that kindness and good manners come from the heart. Let's practice them together!" },
   hoot: { name: "Professor Hoot", full: "Professor Hoot the Owl", pitch: -25, rate: 0.95, color: [0.55, 0.42, 0.3], call: "hoot", kind: "new",
     hello: "Hoo, hoo! Good day, scholar. I'm Professor Hoot. Welcome to college and grown-up learning: big words, money, science, history, logic and writing." },
+  melody: { name: "Melody Mouse", full: "Melody Mouse the music teacher", pitch: 55, rate: 1.05, color: [0.68, 0.68, 0.72], call: "sparkle", kind: "new",
+    hello: "Squeak squeak, hello! I'm Melody Mouse, your music teacher. In my class, your computer keyboard is the instrument. Every key makes a different sound!" },
   pinocchio: { name: "Pinocchio", full: "Pinocchio", pitch: 30, rate: 1.05, color: [0.85, 0.6, 0.35], call: "knock", kind: "classic",
     hello: "Hello! I'm Pinocchio, a wooden boy. My nose grows when a tale is tall. Is it true, or a tall tale?" }
 };
@@ -594,6 +596,18 @@ function genPictureRiddle(rng, lv) {
   return choiceQ(rng, "What is it? It is " + e[1] + ".", e[0], PICTURE_WORDS.map(x => x[0]), { count: lv === 0 ? 3 : 4, pics: true, pic: { kind: "thing", value: e[0] } });
 }
 
+// ---- Music Class facts quiz (Melody Mouse), by level 0 to 3 ----------------------------------------------------
+var MC_FACTS = [
+  [["Which is louder?", "a drum", "a whisper", "a feather"], ["Which one do you play by hitting it?", "a drum", "a flute", "a trumpet"], ["Which one do you blow into?", "a flute", "a drum", "a piano"],
+   ["Which one has keys?", "a piano", "a drum", "a guitar"], ["Which sound is high, like a bird?", "tweet", "boom", "moo"], ["Which one has strings?", "a guitar", "a drum", "a flute"]],
+  [["How many strings does a regular guitar have?", "6", "4", "10"], ["Which instrument family does a trumpet belong to?", "brass", "strings", "percussion"], ["Which instrument family does a violin belong to?", "strings", "brass", "woodwinds"],
+   ["What do we call the person who leads an orchestra?", "the conductor", "the drummer", "the pilot"], ["What is a song with no words called?", "an instrumental", "a poem", "a chorus"], ["What does loud mean in music?", "forte", "piano", "presto"]],
+  [["How many notes are in an octave, from C up to the next C?", "8", "5", "12"], ["How many keys does a full piano have?", "88", "52", "100"], ["What does piano mean as a music word?", "soft", "loud", "fast"],
+   ["What is the beat speed of music called?", "tempo", "pitch", "melody"], ["Which note lasts the longest?", "a whole note", "a half note", "a quarter note"], ["What notes make a C major chord?", "C, E and G", "C, D and E", "C, F and A"]],
+  [["What does allegro mean?", "fast and lively", "slow and calm", "very soft"], ["What does adagio mean?", "slow", "fast", "loud"], ["The lines of the treble clef staff, bottom to top, are...", "E, G, B, D, F", "F, A, C, E", "G, B, D, F, A"],
+   ["In 4/4 time, how many beats are in each measure?", "4", "3", "8"], ["Who wrote the Ode to Joy?", "Ludwig van Beethoven", "Wolfgang Amadeus Mozart", "Johann Sebastian Bach"], ["What is a minor chord often said to sound like?", "sad or serious", "always happy", "very loud"]]
+];
+function genMusicFacts(rng, lv) { const e = pick(rng, MC_FACTS[lv]); return choiceQ(rng, e[0], e[1], e.slice(2), { count: lv === 0 ? 3 : 3 }); }
 // ---- True or False (Pinocchio). Answer T for true or F for false. ----------------------
 function tfQ(statement, isTrue, explain, extra) {
   const q = { ask: "True or false? " + statement, choices: ["True", "False"], answer: isTrue ? 0 : 1, tf: true };
@@ -693,6 +707,11 @@ var SUBJECTS = [
     { id: "stones", title: "Stepping Stones", type: "arcade", game: "stones", teacher: "biscuit" },
     { id: "spin", title: "True or False Speed Spin", type: "arcade", game: "spin", teacher: "zuzu" },
     { id: "echo", title: "Pip's Echo", type: "arcade", game: "echo", teacher: "pip" }] },
+  { id: "music", title: "Music Class", teacher: "melody", music: "pip", activities: [
+    { id: "free", title: "Free Play", type: "music", mode: "free" },
+    { id: "song", title: "Learn a Song", type: "music", mode: "song" },
+    { id: "copy", title: "Copy the Note", type: "music", mode: "copy" },
+    { id: "facts", title: "Music Facts", type: "quiz", gen: genMusicFacts }] },
   { id: "letters", title: "Letters and Sounds", teacher: "pip", music: "pip", activities: [
     { id: "abc", title: "Learn the ABCs", type: "pages", pages: letterPages },
     { id: "find", title: "Find the Letter", type: "quiz", gen: genFindLetter },
@@ -952,6 +971,15 @@ Button the rag dolls, Pip the Songbird, Jasper Jackrabbit, Hubert Bumbleton
 the hunter, Zuzu the Whirlwind Wombat and Professor Hoot the Owl.
 Classic characters from old public domain books: Mother Goose, Peter Rabbit,
 Alice and the White Rabbit, Dorothy, the Scarecrow and the Tin Man, and Pinocchio.
+
+MUSIC CLASS
+Your computer keyboard is the instrument, and every key makes a different
+sound. The middle row, from A, is a piano. The top row has the in-between
+notes, and Q, R, I and left bracket play chords. The bottom row plays low notes.
+The number row plays drums and fun sounds. Up and Down change the instrument:
+piano, xylophone, flute, guitar, organ or robot synth. Left and Right change
+how high or low. F5 records, F6 plays back, F7 says note names. Space hears
+the note again in Copy the Note. In Learn a Song, Melody Mouse says each key.
 
 LEARNING ARCADE
 Five learning games: Answer Catch, Balloon Pop, Stepping Stones, True or False

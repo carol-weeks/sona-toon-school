@@ -19,9 +19,9 @@ const HERE = GLib.path_get_dirname(System.programPath || System.programInvocatio
 const WWW = GLib.getenv("SONA_TOON_WWW") || GLib.build_filenamev([HERE, "..", "www"]);
 
 function readText(path) { const [, bytes] = GLib.file_get_contents(path); return new TextDecoder().decode(bytes); }
-const NS = (0, eval)(["school.js", "stories.js", "sounds.js", "draw.js", "arcade.js"].map(f => readText(GLib.build_filenamev([WWW, f]))).join("\n;\n") +
+const NS = (0, eval)(["school.js", "stories.js", "sounds.js", "draw.js", "arcade.js", "music.js"].map(f => readText(GLib.build_filenamev([WWW, f]))).join("\n;\n") +
   "\n;({ VERSION, LEVELS, CAST, SUBJECTS, STORIES, PAIR_SETS, makeRng, newRound, storyRound, nextQuestion, answerQuestion, roundStars, roundSummary, newPairs, flipCard, hideMiss, cardName, pairsStars," +
-  " newProgress, fixProgress, recordResult, progressText, findSubject, findActivity, teacherOf, SK, drawScene, drawWordPic, HELP_TEXT, ARCADE, newArcade, arcadeStart, arcadeTick, arcadeKey, arcadeButtons, arcadeDraw, arcadeStatus })");
+  " newProgress, fixProgress, recordResult, progressText, findSubject, findActivity, teacherOf, SK, drawScene, drawWordPic, HELP_TEXT, ARCADE, newArcade, arcadeStart, arcadeTick, arcadeKey, arcadeButtons, arcadeDraw, arcadeStatus, MC_SONGS, MC_INSTRUMENTS, MC_SCREEN_KEYS, mcKeyInfo, mcKeyName, newMusicClass, mcStart, mcKey, mcTick, mcDraw, mcStatus })");
 const VERSION = NS.VERSION;
 // Tests set SONA_TOON_SILENT so the app never speaks or plays sound.
 const SILENT = !!GLib.getenv("SONA_TOON_SILENT");
@@ -89,8 +89,15 @@ class Audio {
     if (this.pan && pan) { const p = Gst.ElementFactory.make("audiopanorama", null); p.set_property("panorama", Math.max(-1, Math.min(1, pan))); pb.set_property("audio-filter", p); }
     return pb;
   }
-  play(name, pan, vol) {
-    if (!this.ok || !this.settings.sounds || this.playing.size > 16 || !this.has(name)) return;
+  // Music Class notes are made the first time they are played, then kept.
+  note(inst, midi) { const n = "n_" + inst + "_" + midi; if (this.ok && !this.has(n)) GLib.file_set_contents(this.path(n), NS.SK.wavBytes(NS.SK.makeNote(inst, midi))); return n; }
+  chord(inst, midis) { const n = "c_" + inst + "_" + midis.join("_"); if (this.ok && !this.has(n)) GLib.file_set_contents(this.path(n), NS.SK.wavBytes(NS.SK.makeChord(inst, midis))); return n; }
+  instrument(name, pan) {
+    if (!this.ok || this.playing.size > 32 || !this.has(name)) return;
+    this.play(name, pan, 1, true);  // the instrument plays even when sound effects are off
+  }
+  play(name, pan, vol, force) {
+    if (!this.ok || (!this.settings.sounds && !force) || this.playing.size > (force ? 32 : 16) || !this.has(name)) return;
     const pb = this.bin(name, pan || 0, (vol === undefined ? 1 : vol) * this.settings.effectsVolume / 100);
     if (!pb) return;
     const bus = pb.get_bus(); bus.add_signal_watch();
@@ -160,6 +167,7 @@ class Win {
     outer.pack_start(this.status, false, false, 0);
     this.win.add(outer);
     this.win.connect("key-press-event", (_w, ev) => this.onKey(ev));
+    this.win.connect("key-release-event", (_w, ev) => { if (this.mcHeld) { const k = ev.get_keyval()[1]; this.mcHeld.delete(String.fromCharCode(Gdk.keyval_to_unicode(Gdk.keyval_to_lower(k)) || 0)); } return false; });
     this.win.connect("set-focus", (_w, widget) => this.onFocus(widget));
     this.win.connect("delete-event", () => { this.quit(); return false; });
     this.applyStyle();
@@ -216,6 +224,7 @@ class Win {
     // The arcade has its own big picture, so the scene at the top is hidden there.
     this.area.set_visible(this.settings.pictures && id !== "arcade");
     if (id !== "arcade") this.arc = null;
+    if (id !== "piano") this.mc = null;
     this.win.set_title(title + " - " + NAME);
     if (focus) { this.quietFocus = true; focus.grab_focus(); this.quietFocus = false; }
     return box;
@@ -359,6 +368,7 @@ class Win {
     else if (a.type === "pages") this.startPages(s, a, a.pages(), 0);
     else if (a.type === "stories") this.storiesPage(s, a);
     else if (a.type === "arcade") this.startArcade(s, a);
+    else if (a.type === "music") { if (a.mode === "song") this.songsPage(s, a); else this.startMusic(s, a, 0); }
   }
   // -- quizzes
   startQuiz(s, a, round) {
@@ -514,6 +524,69 @@ class Win {
       GLib.timeout_add(GLib.PRIORITY_DEFAULT, 3500, () => { if (this.arc === g) this.celebrate(g.summary, g.stars, news, () => this.startArcade(s, a), a.teacher); return false; });
     }
   }
+  // -- Music Class: the computer keyboard is the instrument
+  songsPage(s, a) {
+    this.sub = s; this.act = a; this.audio.music("pip"); this.setScene("melody", null);
+    const list = NS.MC_SONGS.map((song, i) => this.button("_" + (i + 1) + " " + song.title, () => this.startMusic(s, a, i), song.ages));
+    this.page("songs", "Learn a Song", [this.label("Pick a song. Melody Mouse plays it, then tells you each key to press."), ...list, this.button("_Back", () => this.subjectPage(s))], list[0]);
+    this.say("Learn a Song! Pick a song. I'll play it for you, then tell you each key to press. There are " + NS.MC_SONGS.length + " songs.", true, "melody");
+  }
+  startMusic(s, a, songIx) {
+    this.sub = s; this.act = a; this.round = null; this.pairs = null;
+    const g = NS.newMusicClass(a.mode, this.settings.level, this.rng, { voice: this.settings.speech, rate: this.settings.rate / 165 }, songIx);
+    this.audio.music(null);
+    const da = new Gtk.DrawingArea({ height_request: 300, hexpand: true, can_focus: true });
+    this.name(da, "Keyboard instrument. Press letter, number and symbol keys to play.");
+    da.connect("draw", (_w, cr) => { if (this.mc === g) NS.mcDraw(g, cairoPen(cr), da.get_allocated_width(), da.get_allocated_height(), this.settings.contrast); cr.$dispose(); return false; });
+    const row = new Gtk.Box({ spacing: 8 });
+    this.mcInst = this.button("Instrument: Piano", () => this.mcAction("down"), "Up and Down keys");
+    row.pack_start(this.mcInst, false, false, 0);
+    if (a.mode === "free") {
+      row.pack_start(this.button("_Lower", () => this.mcAction("left"), "Left key"), false, false, 0);
+      row.pack_start(this.button("_Higher", () => this.mcAction("right"), "Right key"), false, false, 0);
+      this.mcRec = this.button("Record", () => this.mcAction("record"), "Key F5"); row.pack_start(this.mcRec, false, false, 0);
+      row.pack_start(this.button("Play back", () => this.mcAction("playback"), "Key F6"), false, false, 0);
+    } else row.pack_start(this.button(a.mode === "copy" ? "Hear the note again" : "Which key?", () => this.mcAction("repeat"), "Space"), false, false, 0);
+    this.mcNames = this.button("Note names: off", () => this.mcAction("names"), "Key F7"); row.pack_start(this.mcNames, false, false, 0);
+    const row2 = new Gtk.Box({ spacing: 8 });
+    if (a.mode === "free") row2.pack_start(this.button("_Finish", () => this.mcAction("finish")), false, false, 0);
+    row2.pack_start(this.button("Back to _menu", () => this.subjectPage(s), "Key Escape"), false, false, 0);
+    // Piano keys to click, for a mouse or a touch screen.
+    const keys = new Gtk.FlowBox({ selection_mode: Gtk.SelectionMode.NONE, max_children_per_line: 17, min_children_per_line: 6, homogeneous: true });
+    for (const k of NS.MC_SCREEN_KEYS) { const info = NS.mcKeyInfo(k, 0); const b = new Gtk.Button({ label: info.name.replace(/ \d$/, "").replace(" sharp", "#") }); b.connect("clicked", () => this.mcPress(k)); this.name(b, info.name + ", key " + NS.mcKeyName(k)); keys.add(b); }
+    const title = a.mode === "song" ? NS.MC_SONGS[songIx].title : a.title;
+    this.page("piano", title, [da, row, keys, row2], da);
+    this.mc = g; this.mcArea = da; this.mcSong = songIx; this.mcDone = false; this.mcVer = -1; this.mcHeld = new Set(); this.mcTimers = [];
+    this.mcRun(NS.mcStart(g)); this.mcAfter();
+    // Make the notes of this instrument ready in the background.
+    let warm = 0; const warmKeys = "asdfghjkl;'wetyuop]zxcvbnm,.";
+    GLib.idle_add(GLib.PRIORITY_LOW, () => { if (this.mc !== g || warm >= warmKeys.length) return false; const info = NS.mcKeyInfo(warmKeys[warm++], 0); this.audio.note(g.inst, info.midi); return true; });
+    if (!this.mcTimer) this.mcTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 60, () => { if (!this.mc) { this.mcTimer = 0; return false; } NS.mcTick(this.mc, 0.06); this.mcArea.queue_draw(); return true; });
+  }
+  mcPress(k) { if (this.mc) { this.mcRun(NS.mcKey(this.mc, k, GLib.get_monotonic_time() / 1000)); this.mcAfter(); } }
+  mcAction(a) { this.mcPress(a); }
+  mcRun(evs) {
+    for (const e of evs) {
+      if (e.note !== undefined) this.audio.instrument(this.audio.note(e.inst, e.note), 0);
+      else if (e.chord) this.audio.instrument(this.audio.chord(e.inst, e.chord), 0);
+      else if (e.sound) this.audio.play(e.sound, e.pan, 1, true);
+      if (e.say) this.say(e.say, e.urgent, e.who);
+      if (e.seq) { const g = this.mc; for (const [ms, inner] of e.seq) GLib.timeout_add(GLib.PRIORITY_DEFAULT, Math.max(1, Math.round(ms)), () => { if (this.mc === g) { this.mcRun([inner]); if (inner.key && g) { g.lit[inner.key] = 0.3; } } return false; }); }
+    }
+  }
+  mcAfter() {
+    const g = this.mc; if (!g) return;
+    this.mcInst.set_label("Instrument: " + NS.MC_INSTRUMENTS[g.instIx][1]); this.name(this.mcInst, "Instrument: " + NS.MC_INSTRUMENTS[g.instIx][1]);
+    this.mcNames.set_label("Note names: " + (g.names ? "on" : "off"));
+    if (this.mcRec) this.mcRec.set_label(g.recording ? "Stop recording" : "Record");
+    this.status.set_text(NS.mcStatus(g) + (this.lastText ? " " + this.lastText : ""));
+    this.mcArea.queue_draw();
+    if (g.over && !this.mcDone) {
+      this.mcDone = true;
+      const s = this.sub, a = this.act, songIx = this.mcSong, news = NS.recordResult(this.progress(), "music/" + a.id, g.stars, "melody"); this.persist();
+      GLib.timeout_add(GLib.PRIORITY_DEFAULT, a.mode === "song" ? 4200 + g.keys.length * 420 : 3000, () => { if (this.mc === g || this.pageId === "piano") this.celebrate(g.summary, g.stars, news, () => this.startMusic(s, a, songIx), "melody"); return false; });
+    }
+  }
   // -- matching pairs
   startPairs(s, a) {
     this.sub = s; this.act = a;
@@ -664,7 +737,8 @@ class Win {
       this.speaker.stop();
       const id = this.pageId;
       if (id === "quiz" || id === "pairs") this.leaveRound();
-      else if (id === "arcade") this.subjectPage(this.sub);
+      else if (id === "arcade" || id === "songs") this.subjectPage(this.sub);
+      else if (id === "piano") { if (this.act && this.act.mode === "song") this.songsPage(this.sub, this.act); else this.subjectPage(this.sub); }
       else if (id === "pages") { if (this.act && this.act.type === "stories") this.storiesPage(this.sub, this.act); else this.subjectPage(this.sub); }
       else if (id === "stories" || id === "done") this.subjectPage(this.sub);
       else if (id === "subject" || id === "settings" || id === "progress") this.homePage();
@@ -673,6 +747,19 @@ class Win {
       return true;
     }
     if (inEntry) return false;
+    if (this.pageId === "piano" && this.mc) {
+      const st = ev.get_state()[1];
+      if (st & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.MOD1_MASK)) return false;
+      const arrows = { Up: "up", Down: "down", Left: "left", Right: "right", F5: "record", F6: "playback", F7: "names" };
+      if (arrows[name]) { this.mcAction(arrows[name]); return true; }
+      if (name === "space" && !(this.win.get_focus() instanceof Gtk.Button)) { this.mcAction("repeat"); return true; }
+      const ch = String.fromCharCode(Gdk.keyval_to_unicode(Gdk.keyval_to_lower(key)) || 0);
+      if (ch && NS.mcKeyInfo(ch, 0)) {
+        // Holding a key down plays it once, not over and over.
+        if (!this.mcHeld.has(ch)) { this.mcHeld.add(ch); this.mcPress(ch); }
+        return true;
+      }
+    }
     if (this.pageId === "arcade" && this.arc) {
       const map = { Left: "left", Right: "right", Up: "up", Down: "down", 1: "1", 2: "2", 3: "3", 4: "4", t: "t", T: "t", f: "f", F: "f", r: "repeat", R: "repeat", s: "status", S: "status" };
       // Arrow keys play the game here instead of moving between buttons.
@@ -712,6 +799,10 @@ function selfTest(w) {
   w.startQuiz(picw, picw.activities[1]); if (!w.round.q.pics) throw new Error("Picture Words needs picture answers"); w.answer(w.round.q.answer);
   w.startPages(picw, picw.activities[0], picw.activities[0].pages(), 0);
   w.settings.level = 5; w.startQuiz(college, college.activities[0]); w.answer(w.round.q.answer); w.startQuiz(college, college.activities[6]); w.settings.level = 2;
+  const musicSub = NS.findSubject("music");
+  w.startMusic(musicSub, musicSub.activities[0], 0); for (const k of "asdfq1z;".split("")) w.mcPress(k); w.mcAction("up"); w.mcAction("record"); w.mcPress("g"); w.mcAction("record"); w.mcAction("playback"); w.mcAction("finish");
+  w.songsPage(musicSub, musicSub.activities[1]); w.startMusic(musicSub, musicSub.activities[1], 0); for (const k of w.mc.keys) w.mcPress(k); if (!w.mc.over) throw new Error("song not finished");
+  w.startMusic(musicSub, musicSub.activities[2], 0); w.mcPress("a"); w.mcAction("repeat");
   const arcade = NS.findSubject("arcade");
   for (const a of arcade.activities) { w.startArcade(arcade, a); for (let k = 0; k < 30; k++) w.arcTick(); for (const key of ["left", "right", "up", "down", "1", "t", "status", "repeat"]) w.arcAction(key); if (!w.arc) throw new Error("arcade stopped " + a.id); }
   const stories = NS.findSubject("stories"); w.storiesPage(stories, stories.activities[0]);

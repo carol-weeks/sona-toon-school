@@ -4,7 +4,7 @@
 
 stdenv.mkDerivation {
   pname = "sona-toon-school";
-  version = "1.4.1";
+  version = "1.5.0";
   src = lib.cleanSource ./.;
 
   nativeBuildInputs = [ wrapGAppsHook3 gobject-introspection ];
@@ -18,7 +18,7 @@ stdenv.mkDerivation {
     runHook preInstall
     d=$out/share/sona-toon-school
     mkdir -p $d/www $d/linux $out/bin
-    cp www/school.js www/stories.js www/sounds.js www/draw.js www/arcade.js $d/www/
+    cp www/school.js www/stories.js www/sounds.js www/draw.js www/arcade.js www/music.js $d/www/
     cp linux/main.js linux/makesounds.js linux/speak_helper.py linux/app_voices.py $d/linux/
     cat > $out/bin/sona-toon-school <<SH
     #!${stdenv.shell}

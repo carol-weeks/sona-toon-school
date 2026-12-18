@@ -4,8 +4,8 @@
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const W = path.join(__dirname, "..", "www");
 const ctx = {}; vm.createContext(ctx);
-vm.runInContext(["school.js", "stories.js", "sounds.js", "draw.js", "arcade.js"].map(f => fs.readFileSync(path.join(W, f), "utf8")).join("\n;\n") +
-  "\n;this.API={SUBJECTS,STORIES,LEVELS,CAST,PAIR_SETS,makeRng,newRound,nextQuestion,answerQuestion,newPairs,flipCard,pairsStars,roundStars,recordResult,newProgress,progressText,PICTURE_WORDS,SOUND_NAMES:SK.SOUND_NAMES,MUSIC_NAMES:SK.MUSIC_NAMES,makeSound:SK.makeSound,makeMusic:SK.makeMusic,wavBytes:SK.wavBytes,findSubject,findActivity,ARCADE,newArcade,arcadeStart,arcadeTick,arcadeKey,arcadeButtons,arcadeDraw,arcadeStatus};", ctx);
+vm.runInContext(["school.js", "stories.js", "sounds.js", "draw.js", "arcade.js", "music.js"].map(f => fs.readFileSync(path.join(W, f), "utf8")).join("\n;\n") +
+  "\n;this.API={SUBJECTS,STORIES,LEVELS,CAST,PAIR_SETS,makeRng,newRound,nextQuestion,answerQuestion,newPairs,flipCard,pairsStars,roundStars,recordResult,newProgress,progressText,PICTURE_WORDS,SOUND_NAMES:SK.SOUND_NAMES,MUSIC_NAMES:SK.MUSIC_NAMES,makeSound:SK.makeSound,makeMusic:SK.makeMusic,wavBytes:SK.wavBytes,findSubject,findActivity,ARCADE,newArcade,arcadeStart,arcadeTick,arcadeKey,arcadeButtons,arcadeDraw,arcadeStatus,MC_SONGS,MC_ROWS,MC_INSTRUMENTS,mcKeyInfo,newMusicClass,mcStart,mcKey,mcTick,mcDraw,mcStatus,SK};", ctx);
 const A = ctx.API; let fails = 0, count = 0, tfCount = 0;
 function bad(m) { fails++; console.log("FAIL " + m); }
 for (const s of A.SUBJECTS) {
@@ -80,6 +80,27 @@ for (const info of A.ARCADE) for (let lv = 0; lv < A.LEVELS.length; lv++) for (c
   if (smart && !(g.stars >= 2)) bad("perfect player lost " + info.id + " L" + lv + ": " + g.summary);
   if (smart && (info.id === "catch" || info.id === "balloons") && g.right !== 10) bad("perfect catch " + g.right);
 }
+// Music Class: every key makes a different sound; songs and Copy the Note can be won.
+const seen = {}; let keyCount = 0;
+for (const r of A.MC_ROWS) for (const k of r[1]) { const info = A.mcKeyInfo(k, 0); if (!info) { bad("key makes no sound: " + k); continue; } keyCount++;
+  const id = info.kind + ":" + (info.midi !== undefined ? info.midi : info.midis ? info.midis.join(",") : info.sound); if (seen[id]) bad("keys " + seen[id] + " and " + k + " sound the same"); seen[id] = k; }
+const checkSay = evs => { for (const e of evs) { if (e.say !== undefined && /undefined|NaN/.test(e.say)) bad("music said " + e.say); if (e.seq) checkSay(e.seq.map(s => s[1])); } };
+let musicRuns = 0;
+for (let lv = 0; lv < A.LEVELS.length; lv++) {
+  A.MC_SONGS.forEach((song, si) => { const g = A.newMusicClass("song", lv, A.makeRng(si + 1), { voice: true, rate: 1 }, si); checkSay(A.mcStart(g));
+    for (let i = 0; i < 400 && !g.over; i++) checkSay(A.mcKey(g, g.keys[g.idx], i * 300)); if (!g.over || g.stars !== 3) bad("song not finished " + song.title); musicRuns++; });
+  const c = A.newMusicClass("copy", lv, A.makeRng(lv + 9), { voice: true, rate: 1 }); checkSay(A.mcStart(c));
+  for (let i = 0; i < 200 && !c.over; i++) { const k = Object.keys({ a: 1, w: 1, s: 1, e: 1, d: 1, f: 1, t: 1, g: 1, y: 1, h: 1, u: 1, j: 1, k: 1, z: 1, x: 1, c: 1, v: 1, b: 1, n: 1, m: 1, ",": 1, ".": 1 }).find(q => A.mcKeyInfo(q, 0).midi === c.target); checkSay(A.mcKey(c, k, 0)); }
+  if (!c.over || c.stars !== 3) bad("copy the note not won at level " + lv); musicRuns++;
+  const r = A.newMusicClass(lv % 3 === 0 ? "free" : lv % 3 === 1 ? "song" : "copy", lv, A.makeRng(lv), { voice: false, rate: 1 }, lv % 7); checkSay(A.mcStart(r)); const rr = A.makeRng(lv + 50);
+  const all = "`1234567890-=qwertyuiop[]asdfghjkl;'zxcvbnm,./".split("").concat(["up", "down", "left", "right", "repeat", "record", "playback", "names"]);
+  for (let i = 0; i < 400; i++) { checkSay(A.mcKey(r, all[Math.floor(rr() * all.length)], i * 100)); A.mcTick(r, 0.1); if (i % 50 === 0) A.mcDraw(r, pen, 900, 300, false); A.mcStatus(r); }
+  if (r.mode === "free") { checkSay(A.mcKey(r, "finish", 0)); if (!r.over || r.stars < 2) bad("free play finish " + r.stars); }
+  musicRuns++;
+}
+for (const [inst] of A.MC_INSTRUMENTS) for (const m of [45, 60, 78, 90]) { const b = A.SK.makeNote(inst, m); let pk = 0; for (const v of b.l) pk = Math.max(pk, Math.abs(v)); if (pk < 0.05) bad("quiet note " + inst + " " + m); }
+const nb = A.SK.wavBytes(A.SK.makeChord("guitar", [60, 64, 67])), nv = new DataView(nb.buffer);
+if (nv.getUint16(22, true) !== 2 || nv.getUint32(24, true) !== 48000 || nv.getUint16(34, true) !== 24) bad("note wav format");
 let p = A.newProgress(); const news = A.recordResult(p, "math/quick", 3, "jasper");
 if (!news.length) bad("no sticker"); if (A.progressText(p, 1).length < 5) bad("progress text");
 // Sounds: every one made, the right format.
@@ -89,5 +110,5 @@ for (const n of A.MUSIC_NAMES) { const b = A.makeMusic(n); let peak = 0; for (co
 const w = A.wavBytes(A.makeSound("right")); const v = new DataView(w.buffer);
 if (v.getUint16(22, true) !== 2 || v.getUint32(24, true) !== 48000 || v.getUint16(34, true) !== 24) bad("wav format");
 if (A.LEVELS.length !== 6 || !/18 to 38/.test(A.LEVELS[5].ages) || !/1 to 2/.test(A.LEVELS[0].ages)) bad("levels");
-console.log(arcadeRuns + " arcade games played, " + tfCount + " true or false, " + count + " questions checked, " + A.SOUND_NAMES.length + " sounds, " + A.MUSIC_NAMES.length + " tunes (tunes took " + (Date.now() - t0) + " ms). " + (fails ? fails + " problems." : "All good."));
+console.log(keyCount + " keys with different sounds, " + musicRuns + " music lessons played, " + arcadeRuns + " arcade games played, " + tfCount + " true or false, " + count + " questions checked, " + A.SOUND_NAMES.length + " sounds, " + A.MUSIC_NAMES.length + " tunes (tunes took " + (Date.now() - t0) + " ms). " + (fails ? fails + " problems." : "All good."));
 process.exit(fails ? 1 : 0);

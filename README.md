@@ -18,6 +18,14 @@ Settings, or with F3 and F4.
   a growing tune of notes from left, up, right and down). Sounds come from the
   left or right to show where things are; every game also has buttons. Toddler
   games have no timers.
+- Music Class, with Melody Mouse: your computer keyboard is the instrument,
+  and every key makes a different sound. The middle row from A is a piano, the
+  top row has the in-between notes and four chords, the bottom row plays low
+  notes, and the number row plays drums and fun sounds. Six instruments (piano,
+  xylophone, flute, guitar, organ, robot synth) with Up and Down, higher or
+  lower with Left and Right, record (F5), play back (F6) and note names (F7).
+  Free Play, Learn a Song (seven old public domain songs, key by key), Copy
+  the Note (higher or lower hints) and Music Facts.
 - Letters and Sounds, with Pip the Songbird. Learn the ABCs, Find the Letter,
   Letter Sounds, ABC Order, and Pip's Music Ears (count beats, high or low).
 - Reading and Spelling, with Biscuit the Mystery Pup. Mystery Words, Spelling
@@ -56,7 +64,7 @@ animal sounds, counting to 3, day and night, and simple true or false.
 
 ## About the characters
 
-Biscuit, Patch, Button, Pip, Jasper, Hubert, Zuzu and Professor Hoot are new cartoon friends
+Biscuit, Patch, Button, Pip, Jasper, Hubert, Zuzu, Professor Hoot and Melody Mouse are new cartoon friends
 made for this game. Mother Goose, Peter Rabbit (Beatrix Potter, 1902), Alice and
 the White Rabbit (Lewis Carroll, 1865), Dorothy, the Scarecrow and the Tin Man
 (L. Frank Baum, 1900) and Pinocchio (Carlo Collodi, 1883) come from old books that are in

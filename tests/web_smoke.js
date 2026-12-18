@@ -45,6 +45,24 @@ app.whenReady().then(async () => {
           } else if (a.type === "pages") {
             for (let k = 0; k < 40 && !document.title.startsWith("All done"); k++) { const n = btns().find(b => b.textContent === "Next page" || b.textContent === "Finish"); n.click(); await tick(5); }
             ok(document.title.startsWith("All done"), "pages done " + a.id); pageSets++;
+          } else if (a.type === "music") {
+            const key = k => { document.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true })); document.dispatchEvent(new KeyboardEvent("keyup", { key: k, bubbles: true })); };
+            if (a.mode === "song") { ok(document.title.startsWith("Learn a Song"), "song list"); go("Hot Cross Buns"); }
+            ok(document.title && mc && document.activeElement.getAttribute("role") === "application", "music area focused for " + a.id);
+            if (a.mode === "free") {
+              for (const k of "asdfghjkl;wq1z/".split("")) key(k);
+              ok(mc.count === 15, "every key played: " + mc.count);
+              const nb = buffers["n_piano_60"]; ok(nb && nb.sampleRate === 48000 && nb.numberOfChannels === 2, "piano note 48 kHz stereo");
+              key("ArrowDown"); ok(mc.inst === "xylophone", "instrument changed"); key("a"); ok(buffers["n_xylophone_60"], "xylophone note made");
+              key("F5"); key("s"); key("d"); key("F5"); ok(mc.rec.length === 2, "recorded");
+              for (let i = 0; i < 20; i++) key("g");
+              go("Finish"); ok(mc.over, "free play finished");
+            } else if (a.mode === "song") { for (let i = 0; i < 60 && !mc.over; i++) key(mc.keys[mc.idx]); ok(mc.over && mc.stars === 3, "song played"); }
+            else { for (let i = 0; i < 40 && !mc.over; i++) key(mc.targetKey); ok(mc.over && mc.stars === 3, "copy the note won"); }
+            document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+            if (a.mode === "song") { ok(document.title.startsWith("Learn a Song"), "escape back to songs"); go("Back"); }
+            ok(!mc && document.title.startsWith(s.title), "escape leaves music class");
+            go("Back to the school menu"); continue;
           } else if (a.type === "arcade") {
             ok(document.title.startsWith(a.title) && arc && arcBtns.length >= 2, "arcade " + a.id);
             for (let k = 0; k < 40 && !arc.over; k++) {

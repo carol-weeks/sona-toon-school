@@ -59,6 +59,11 @@ var PORTRAITS = {
     for (const d of [-1, 1]) { p.poly([[x + d * 18 * s, y - 28 * s], [x + d * 34 * s, y - 44 * s], [x + d * 34 * s, y - 20 * s]], c); p.circle(x + d * 15 * s, y - 4 * s, 15 * s, [0.98, 0.92, 0.75]); p.circle(x + d * 15 * s, y - 4 * s, 7 * s, BLACK); p.circle(x + d * 13 * s, y - 6 * s, 2.5 * s, WHITE); p.ring(x + d * 15 * s, y - 4 * s, 16 * s, [0.2, 0.2, 0.25], 2.5 * s); }
     p.line(x - 1 * s, y - 4 * s, x + 1 * s, y - 4 * s, [0.2, 0.2, 0.25], 2.5 * s); p.poly([[x - 6 * s, y + 8 * s], [x + 6 * s, y + 8 * s], [x, y + 18 * s]], [1, 0.65, 0.1]);
     p.poly([[x - 40 * s, y - 36 * s], [x, y - 50 * s], [x + 40 * s, y - 36 * s], [x, y - 22 * s]], BLACK); p.rect(x - 16 * s, y - 36 * s, 32 * s, 10 * s, BLACK); p.line(x + 30 * s, y - 38 * s, x + 36 * s, y - 14 * s, [1, 0.8, 0.1], 2.5 * s); p.circle(x + 36 * s, y - 12 * s, 4 * s, [1, 0.8, 0.1]); },
+  melody: (p, x, y, s) => { const c = CAST.melody.color; for (const dd of [-1, 1]) { p.circle(x + dd * 34 * s, y - 30 * s, 24 * s, c); p.circle(x + dd * 34 * s, y - 30 * s, 15 * s, PINK); }
+    p.circle(x, y, 36 * s, c); p.circle(x, y + 16 * s, 16 * s, [0.85, 0.85, 0.88]); eyes(p, x, y - 8 * s, s, 12); p.circle(x, y + 8 * s, 6 * s, PINK); smile(p, x, y + 20 * s, s, 7);
+    for (const dd of [-1, 1]) for (const k of [-1, 1]) p.line(x + dd * 12 * s, y + 10 * s, x + dd * 40 * s, y + 10 * s + k * 6 * s, INK, 1.2);
+    p.poly([[x, y + 40 * s], [x - 18 * s, y + 32 * s], [x - 18 * s, y + 48 * s]], [0.6, 0.3, 0.8]); p.poly([[x, y + 40 * s], [x + 18 * s, y + 32 * s], [x + 18 * s, y + 48 * s]], [0.6, 0.3, 0.8]);
+    p.line(x + 30 * s, y + 30 * s, x + 58 * s, y - 10 * s, [0.3, 0.2, 0.15], 3 * s); drawShape(p, "star", x + 60 * s, y - 13 * s, 8 * s, [1, 0.85, 0.1]); },
   pinocchio: (p, x, y, s) => { const c = CAST.pinocchio.color; p.circle(x, y, 34 * s, c); p.rect(x + 20 * s, y + 2 * s, 38 * s, 7 * s, [0.8, 0.55, 0.3]); p.rect(x - 34 * s, y - 40 * s, 68 * s, 16 * s, [0.9, 0.2, 0.2]); p.circle(x, y - 40 * s, 22 * s, [0.9, 0.2, 0.2]);
     eyes(p, x, y - 6 * s, s, 12); smile(p, x, y + 16 * s, s, 9); p.circle(x - 22 * s, y + 10 * s, 6 * s, [1, 0.5, 0.45]); p.rect(x - 30 * s, y + 32 * s, 60 * s, 20 * s, [0.95, 0.85, 0.2]); p.rect(x - 10 * s, y + 32 * s, 20 * s, 8 * s, [0.2, 0.3, 0.8]); }
 };

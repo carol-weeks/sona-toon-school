@@ -99,13 +99,18 @@ var SOUNDS = {
   hoot: b => { tone(b, 0, 0.3, 420, 380, "sine", 0.3, -0.2, "", 0.01); tone(b, 0.38, 0.5, 400, 340, "sine", 0.3, -0.2, "", 0.012); noise(b, 0, 0.8, 0.02, 0, false, 3); },
   splash: b => { noise(b, 0, 0.7, 0.35, 0, false, 5); noise(b, 0.05, 0.5, 0.15, -0.5, true, 9); noise(b, 0.1, 0.5, 0.15, 0.5, true, 9); tone(b, 0, 0.25, 500, 150, "sine", 0.2, 0, "pluck"); },
   pop: b => { noise(b, 0, 0.06, 0.5, 0, true, 60); tone(b, 0, 0.08, 900, 300, "sine", 0.3, 0, "pluck"); },
+  drum_snare: b => snare(b, 0, 0.5, 0),
+  drum_hat: b => { noise(b, 0, 0.08, 0.3, 0.3, true, 60); },
+  drum_clap: b => { for (let i = 0; i < 3; i++) noise(b, i * 0.012, 0.12, 0.3, 0, true, 30); },
+  drum_cymbal: b => { noise(b, 0, 1.2, 0.25, 0, true, 2.5); tone(b, 0, 1, 5200, 5100, "square", 0.02, 0.3, "pluck"); },
+  drum_cowbell: b => { tone(b, 0, 0.35, 540, 540, "square", 0.15, 0, "pluck"); tone(b, 0, 0.35, 800, 800, "square", 0.12, 0, "pluck"); },
   knock: b => { for (let i = 0; i < 3; i++) { tone(b, i * 0.16, 0.08, 400, 300, "tri", 0.4, 0, "pluck"); noise(b, i * 0.16, 0.03, 0.15, 0, true, 60); } }
 };
 // Notes for Pip's music game, and one tone per card in Matching Pairs.
 ["c", "d", "e", "f", "g", "a", "b"].forEach((n, i) => { const m = [60, 62, 64, 65, 67, 69, 71][i]; SOUNDS["note_" + n] = b => tone(b, 0, 0.5, mtof(m + 12), mtof(m + 12), "tri", 0.4, 0, "pluck"); });
 SOUNDS.note_c2 = b => tone(b, 0, 0.5, mtof(84), mtof(84), "tri", 0.4, 0, "pluck");
 for (let i = 0; i < 8; i++) SOUNDS["card" + i] = (j => b => { noise(b, 0, 0.05, 0.1, 0, true, 40); tone(b, 0.03, 0.25, mtof(72 + [0, 2, 4, 7, 9, 12, 14, 16][j]), mtof(72 + [0, 2, 4, 7, 9, 12, 14, 16][j]), "sine", 0.3, -0.7 + j * 0.2, "pluck"); })(i);
-var SOUND_LEN = { splash: 0.8, pop: 0.3, hoot: 0.95, fanfare: 2.3, applause: 1.8, whirl: 0.9, levelup: 1.4, hello: 1.3, tick: 1.0, rustle: 0.6, streak: 0.6, star: 0.5, wrong: 0.4, right: 0.7, boing: 0.5, honk: 0.65, knock: 0.5, sparkle: 0.9, page: 0.35, match: 0.5 };
+var SOUND_LEN = { drum_cymbal: 1.3, splash: 0.8, pop: 0.3, hoot: 0.95, fanfare: 2.3, applause: 1.8, whirl: 0.9, levelup: 1.4, hello: 1.3, tick: 1.0, rustle: 0.6, streak: 0.6, star: 0.5, wrong: 0.4, right: 0.7, boing: 0.5, honk: 0.65, knock: 0.5, sparkle: 0.9, page: 0.35, match: 0.5 };
 var SOUND_NAMES = Object.keys(SOUNDS);
 function makeSound(name) {
   const b = sbuf(SOUND_LEN[name] || 0.6);
@@ -113,6 +118,26 @@ function makeSound(name) {
   return finish(b);
 }
 function finish(b) { for (const ch of [b.l, b.r]) for (let i = 0; i < ch.length; i++) ch[i] = Math.tanh(ch[i] * 1.1) * 0.92; return b; }
+
+// ---- Instruments for Music Class: one note, or a chord, on six instruments. ----
+// Low notes lean left and high notes lean right, so you can hear where they are.
+var INSTRUMENT_IDS = ["piano", "xylophone", "flute", "guitar", "organ", "robot"];
+function voice(b, inst, midi, vol) {
+  const f = mtof(midi), pan = Math.max(-0.7, Math.min(0.7, (midi - 62) / 22));
+  if (inst === "piano") { tone(b, 0, 1.1, f, f, "tri", vol * 0.5, pan, "pluck"); tone(b, 0, 0.9, f * 2, f * 2, "sine", vol * 0.18, pan, "pluck"); tone(b, 0, 0.05, f * 4, f * 4, "sine", vol * 0.08, pan, "pluck"); }
+  else if (inst === "xylophone") { tone(b, 0, 0.55, f * 2, f * 2, "sine", vol * 0.55, pan, "pluck"); tone(b, 0, 0.2, f * 8, f * 8, "sine", vol * 0.12, pan, "pluck"); }
+  else if (inst === "flute") { tone(b, 0, 0.85, f * 2, f * 2, "sine", vol * 0.42, pan, "pad", 0.012); noise(b, 0, 0.1, vol * 0.03, pan, true, 20); }
+  else if (inst === "organ") tone(b, 0, 0.8, f, f, "organ", vol * 0.4, pan, "");
+  else if (inst === "robot") { tone(b, 0, 0.5, f * 1.03, f, "pulse", vol * 0.28, pan, "pluck"); tone(b, 0, 0.5, f / 2, f / 2, "square", vol * 0.12, pan, "pluck"); }
+  else {  // guitar: a plucked string (Karplus-Strong)
+    const R = SOUND_RATE, N = Math.max(2, Math.round(R / f)), ring = new Float32Array(N), n = Math.min(b.l.length, Math.floor(1.1 * R));
+    let seed = midi * 7919 + 1; for (let i = 0; i < N; i++) { seed = (seed * 1103515245 + 12345) & 0x7fffffff; ring[i] = seed / 0x3fffffff - 1; }
+    const gl = vol * 0.45 * (1 - pan), gr = vol * 0.45 * (1 + pan);
+    for (let i = 0; i < n; i++) { const k = i % N, v = ring[k]; ring[k] = 0.4985 * (v + ring[(k + 1) % N]); b.l[i] += v * gl; b.r[i] += v * gr; }
+  }
+}
+function makeNote(inst, midi) { const b = sbuf(1.15); voice(b, inst, midi, 1); return finish(b); }
+function makeChord(inst, midis) { const b = sbuf(1.15); for (const m of midis) voice(b, inst, m, 0.55); return finish(b); }
 
 // ---- Tunes -----------------------------------------------------------------------
 // Each tune is made from its chords and a seed: a catchy two-bar idea that comes
@@ -206,6 +231,6 @@ function wavBytes(b) {
   return out;
 }
 
-return { SOUND_RATE: SOUND_RATE, SOUND_GUIDE: SOUND_GUIDE, SOUND_NAMES: SOUND_NAMES, MUSIC_NAMES: MUSIC_NAMES, makeSound: makeSound, makeMusic: makeMusic, wavBytes: wavBytes };
+return { INSTRUMENT_IDS: INSTRUMENT_IDS, makeNote: makeNote, makeChord: makeChord, SOUND_RATE: SOUND_RATE, SOUND_GUIDE: SOUND_GUIDE, SOUND_NAMES: SOUND_NAMES, MUSIC_NAMES: MUSIC_NAMES, makeSound: makeSound, makeMusic: makeMusic, wavBytes: wavBytes };
 }
 var SK = SonaSoundKit();
