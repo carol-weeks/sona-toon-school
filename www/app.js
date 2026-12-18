@@ -598,7 +598,12 @@ document.addEventListener("keydown", e => {
   }
   if ((e.key === "r" || e.key === "R") && lastText) say(lastText, true, lastWho);
 });
-document.addEventListener("pointerdown", () => audio(), { once: true });
+// Phone browsers (like Safari on iPhone) only speak after the first touch or key,
+// so the first one repeats the welcome that could not be heard.
+let firstTouch = true;
+function wakeUp() { audio(); if (firstTouch) { firstTouch = false; if (!native && pageId === "signin" && lastText) say(lastText, true, lastWho); } }
+document.addEventListener("pointerdown", wakeUp, { once: true });
+document.addEventListener("keydown", wakeUp, { once: true });
 document.addEventListener("keyup", e => { if (e.key && e.key.length === 1) mcHeld.delete(e.key.toLowerCase()); });
 // Android: the Back button, and leaving the app.
 window.appBack = () => { if (backFn) { hush(); backFn(); return true; } return false; };
