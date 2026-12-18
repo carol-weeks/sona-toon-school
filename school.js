@@ -7,7 +7,7 @@
 // L. Frank Baum, Carlo Collodi, Mother Goose). No company's cartoon characters
 // are used.
 "use strict";
-var VERSION = "1.2.0";
+var VERSION = "1.3.0";
 
 // Level 0 is for babies and toddlers: two big choices and very simple ideas.
 // The other levels use the lesson makers below, which count their own levels
@@ -17,7 +17,8 @@ var LEVELS = [
   { name: "Little Learner", ages: "ages 3 to 5" },
   { name: "Kid", ages: "ages 6 to 8" },
   { name: "Big Kid", ages: "ages 9 to 12" },
-  { name: "Grown-up", ages: "ages 13 and up" }
+  { name: "Teen", ages: "ages 13 to 17" },
+  { name: "College and Adult", ages: "ages 18 and up" }
 ];
 
 // pitch: -100 deep to 100 high. rate: times normal speed. color: main paint.
@@ -51,6 +52,8 @@ var CAST = {
     hello: "Hello there! I'm the Scarecrow. I'm stuffed with straw, but I love a good puzzle for my brain." },
   tinman: { name: "the Tin Man", full: "the Tin Man from Oz", pitch: -20, rate: 0.95, color: [0.75, 0.78, 0.82], call: "clink", kind: "classic",
     hello: "Hello, friend! I'm the Tin Man. I went looking for a heart, and I learned that kindness and good manners come from the heart. Let's practice them together!" },
+  hoot: { name: "Professor Hoot", full: "Professor Hoot the Owl", pitch: -25, rate: 0.95, color: [0.55, 0.42, 0.3], call: "hoot", kind: "new",
+    hello: "Hoo, hoo! Good day, scholar. I'm Professor Hoot. Welcome to college and grown-up learning: big words, money, science, history, logic and writing." },
   pinocchio: { name: "Pinocchio", full: "Pinocchio", pitch: 30, rate: 1.05, color: [0.85, 0.6, 0.35], call: "knock", kind: "classic",
     hello: "Hello! I'm Pinocchio, a wooden boy. My nose grows when a tale is tall. Is it true, or a tall tale?" }
 };
@@ -494,6 +497,103 @@ function mannersPages() {
   return MANNERS_LESSONS.map(m => ({ title: m[0], pic: { kind: "cast", value: "tinman" }, lines: m[1].map(t => ({ who: "tinman", text: t })) }));
 }
 
+// ---- College and Adult Learning (Professor Hoot) -----------------------------------------
+// Each entry: [question, right answer, wrong answers...]. Same for every level.
+var COLLEGE = {
+  vocab: [["What does ameliorate mean?", "to make something better", "to make something worse", "to measure carefully"], ["What does cogent mean?", "clear and convincing", "confusing and weak", "very old"],
+    ["What does pragmatic mean?", "practical and realistic", "dreamy and idealistic", "rude and loud"], ["What does esoteric mean?", "understood by only a few people", "known by everyone", "easy to see"],
+    ["What does laconic mean?", "using very few words", "talking all the time", "very lazy"], ["What does obfuscate mean?", "to make something unclear on purpose", "to explain simply", "to build up"],
+    ["What does quintessential mean?", "the most perfect example of something", "fifth in a series", "very rare"], ["What does juxtapose mean?", "to place side by side to compare", "to throw away", "to hide behind"],
+    ["What is a paradigm?", "a model or pattern for how things are done", "a pair of coins", "a short poem"], ["What does empirical mean?", "based on observation and experiment", "based on rumor", "ruled by an emperor"],
+    ["What does didactic mean?", "meant to teach", "meant to entertain only", "very dull"], ["What is a sycophant?", "someone who flatters to get ahead", "a kind of musical instrument", "a fair judge"],
+    ["What does magnanimous mean?", "generous and forgiving", "very large in size", "easily angered"], ["What is a dichotomy?", "a division into two opposite parts", "a fear of dentists", "a type of rock"],
+    ["What is an anachronism?", "something out of its proper time", "a word that reads the same backward", "a kind of map"], ["What does verbose mean?", "using too many words", "using action words", "speaking softly"],
+    ["What does tenuous mean?", "very weak or thin", "very strong", "lasting ten years"], ["What does ubiquitous mean?", "found everywhere", "very rare", "hard to hear"]],
+  roots: [["The root bio means...", "life", "book", "two"], ["The root graph means...", "write", "chart", "grape"], ["The root chron means...", "time", "color", "crown"], ["The root philo means...", "love", "fill", "wise"],
+    ["The root dict means...", "say", "rule", "hard"], ["The root port means...", "carry", "door", "harbor"], ["The root spect means...", "look", "speak", "special"], ["The root aqua means...", "water", "air", "blue"],
+    ["The root geo means...", "earth", "giant", "old"], ["The root psych means...", "mind", "body", "fear"], ["The prefix tele means...", "far", "tell", "near"], ["The prefix mal means...", "bad", "many", "small"],
+    ["The prefix bene means...", "good", "under", "bench"], ["The prefix omni means...", "all", "one", "eat"], ["The word biography means...", "a written story of a life", "the study of plants", "a picture of the body"],
+    ["The word chronology means...", "events in time order", "the study of colors", "a kind of clock"]],
+  money: [["What is a budget?", "a plan for how to spend and save your money", "a type of bank", "money you owe"], ["What does APR on a credit card tell you?", "the yearly cost of borrowing", "your credit limit", "your account number"],
+    ["What is compound interest?", "interest earned on both your money and past interest", "interest that is never paid", "a fee for opening an account"], ["Many experts suggest an emergency fund covering how much?", "3 to 6 months of expenses", "1 week of expenses", "10 years of expenses"],
+    ["What is the difference between gross pay and net pay?", "net pay is what is left after taxes and deductions", "gross pay is always smaller", "they are the same"], ["What is inflation?", "prices rising over time, so money buys less", "prices falling every year", "a bank's profit"],
+    ["What helps your credit score most?", "paying bills on time", "opening many cards at once", "only paying the minimum late"], ["What is an index fund?", "a fund that holds many stocks to follow a market index", "a single company's stock", "a savings account"],
+    ["If you only pay the minimum on a credit card, what happens?", "you pay much more interest over time", "the debt disappears", "your rate drops to zero"], ["In the 50, 30, 20 budget, what is the 20 percent for?", "savings and paying off debt", "fun spending", "rent"]],
+  study: [["What is spaced repetition?", "reviewing material over increasing gaps of time", "studying one subject all night", "reading the same page twice in a row"], ["What is a syllabus?", "a course plan with topics, dates and grading", "a kind of exam", "a student ID card"],
+    ["What are office hours?", "times when a professor is available to help students", "the hours the library is open", "a class schedule for staff"], ["What is plagiarism?", "using someone else's work or ideas without credit", "studying in a group", "taking notes by hand"],
+    ["What is a prerequisite?", "a course you must take before another", "an optional class", "a final exam"], ["What does GPA stand for?", "grade point average", "general progress assessment", "great performance award"],
+    ["What is active recall?", "testing yourself to pull information from memory", "rereading notes many times", "listening to music while studying"], ["The Pomodoro technique means...", "working in short focused blocks with small breaks", "studying only at night", "never taking breaks"],
+    ["What is the FAFSA in the United States?", "a form to apply for student financial aid", "a college entrance exam", "a student club"], ["What is a credit hour?", "a unit measuring the time a course is worth", "an hour of free time", "a late fee"]],
+  science: [["What is a hypothesis?", "a testable prediction", "a proven law", "a final result"], ["What is a control group in an experiment?", "the group that gets no treatment, for comparison", "the group that runs the study", "the largest group"],
+    ["What does correlation does not mean causation mean?", "two things happening together doesn't prove one causes the other", "numbers never lie", "every cause has one effect"], ["What is the placebo effect?", "feeling better from a fake treatment because you expect to", "a side effect of medicine", "a type of vaccine"],
+    ["What is mitosis?", "cell division that makes two identical cells", "how plants make food", "a disease of the eye"], ["What is natural selection?", "living things best suited to their environment survive and reproduce more", "animals choosing their food", "a type of farming"],
+    ["What is confirmation bias?", "favoring information that supports what you already believe", "checking facts twice", "a fear of change"], ["What is cognitive dissonance?", "discomfort from holding two conflicting beliefs", "a hearing problem", "a memory trick"],
+    ["Newton's second law says force equals...", "mass times acceleration", "speed times time", "weight divided by height"], ["In DNA, adenine pairs with...", "thymine", "guanine", "cytosine"],
+    ["What is at the base of Maslow's hierarchy of needs?", "physical needs like food, water and sleep", "self-actualization", "esteem"], ["What does entropy describe?", "the tendency toward disorder in a system", "the speed of light", "the weight of an object"]],
+  history: [["What are the three branches of the United States government?", "legislative, executive and judicial", "army, navy and air force", "federal, state and city"], ["What is the Bill of Rights?", "the first ten amendments to the U.S. Constitution", "a list of taxes", "the Declaration of Independence"],
+    ["What does checks and balances mean?", "each branch of government can limit the others", "the government balances its bank account", "votes are counted twice"], ["In what year was the Magna Carta signed?", "1215", "1492", "1776"],
+    ["What was the Industrial Revolution?", "a shift to machines and factories, starting in the 1700s", "a war in 1812", "a revolution in France"], ["What was the Cold War?", "a long rivalry between the United States and the Soviet Union", "a war fought in Antarctica", "a war in the 1500s"],
+    ["The 19th Amendment gave which right?", "women the right to vote", "free speech", "the right to bear arms"], ["The Renaissance was a time of...", "rebirth in art, science and learning in Europe", "the first moon landing", "the end of the dinosaurs"],
+    ["What is a democracy?", "government where the people hold power, often through voting", "rule by one king", "rule by the army"], ["Who wrote most of the Declaration of Independence?", "Thomas Jefferson", "George Washington", "Abraham Lincoln"]],
+  writing: [["What is a thesis statement?", "one sentence that states the main argument of an essay", "the title of a book", "a list of sources"], ["What is irony?", "when the opposite of what you expect happens", "a comparison using like or as", "a rhyming poem"],
+    ["What is a protagonist?", "the main character of a story", "the villain", "the narrator's friend"], ["What is iambic pentameter?", "lines of five unstressed, stressed beat pairs", "a poem with five lines", "a type of essay"],
+    ["Which is in passive voice?", "The cake was eaten by the dog.", "The dog ate the cake.", "The dog is eating."], ["What is an allusion?", "a reference to a well-known person, place, or work", "a false belief", "a list of words"],
+    ["What do MLA and APA tell you?", "how to format papers and cite sources", "how to grade essays", "the names of two famous poets"], ["What is a metaphor?", "a comparison that says one thing is another", "a comparison using like or as", "an exaggeration"],
+    ["What is the Oxford comma?", "the comma before and in a list of three or more", "a comma after a greeting", "a comma in a date"], ["What is a primary source?", "a first-hand record, like a letter or diary from the time", "a textbook summary", "an encyclopedia entry"]]
+};
+function collegeQ(bank) { return function (rng) { const e = pick(rng, COLLEGE[bank]); return choiceQ(rng, e[0], e[1], e.slice(2), { count: 4 }); }; }
+function genStats(rng) {
+  const k = rint(rng, 0, 4), nums = Array.from({ length: 5 }, () => rint(rng, 1, 20)), sorted = nums.slice().sort((a, b) => a - b);
+  if (k === 0) {
+    const four = nums.slice(0, 4), fifth = (5 - four.reduce((x, y) => x + y, 0) % 5) % 5 + 5 * rint(rng, 1, 3), all = four.concat([fifth]), mean = all.reduce((x, y) => x + y, 0) / 5;
+    return choiceQ(rng, "What is the mean, the average, of " + all.join(", ") + "?", String(mean), near(rng, mean, 4, 0).map(String), { explain: "Add them up to get " + (mean * 5) + ", then divide by 5." });
+  }
+  if (k === 1) return choiceQ(rng, "What is the median, the middle number, of " + nums.join(", ") + "?", String(sorted[2]), [sorted[1], sorted[3], sorted[0], sorted[4]].map(String), { explain: "In order: " + sorted.join(", ") + ". The middle one is " + sorted[2] + "." });
+  if (k === 2) return choiceQ(rng, "You flip a fair coin twice. What is the chance of getting two heads?", "1 in 4", ["1 in 2", "1 in 3", "1 in 8"], { explain: "One half times one half is one quarter." });
+  if (k === 3) { const f = pick(rng, [["Attacking the person instead of their argument", "ad hominem"], ["Twisting someone's argument into a weaker one to knock it down", "straw man"], ["Saying everyone believes it, so it must be true", "bandwagon"], ["Offering only two choices when there are more", "false dilemma"], ["Saying one small step will surely lead to disaster", "slippery slope"]]);
+    return choiceQ(rng, "Which logical fallacy is this? " + f[0] + ".", f[1], ["ad hominem", "straw man", "bandwagon", "false dilemma", "slippery slope"]); }
+  return choiceQ(rng, "What does a large standard deviation tell you?", "the numbers are spread far from the average", ["the numbers are all the same", "the average is very large", "there are many numbers"], { explain: "Standard deviation measures how spread out numbers are." });
+}
+
+// ---- Picture Words (Button): simple words, each with a drawing. --------------------------
+// [word, what it is, groups]. The drawing for each word is in draw.js (drawThing).
+var PICTURE_WORDS = [
+  ["apple", "a round fruit. It can be red or green, and it grows on a tree", "eat"], ["banana", "a long yellow fruit. You peel it before you eat it", "eat"],
+  ["carrot", "an orange vegetable that grows under the ground. Rabbits love it", "eat"], ["cake", "a sweet treat for birthdays, sometimes with candles on top", "eat"],
+  ["cookie", "a small, sweet, round treat. Some have chocolate chips", "eat"], ["egg", "it comes from a hen, and it has a shell", "eat"],
+  ["cup", "you drink from it", "home"], ["book", "it has pages with words and pictures to read", "home"], ["house", "a building where a family lives", "home"],
+  ["ball", "it is round, and you can bounce it, throw it, or kick it", "toy"], ["balloon", "you fill it with air, and it floats on a string", "toy fly"], ["kite", "it flies high in the sky on a long string when it is windy", "toy fly"],
+  ["hat", "you wear it on your head", "wear"], ["shoe", "you wear it on your foot", "wear"], ["umbrella", "you hold it over your head to stay dry in the rain", "wear"],
+  ["cat", "a soft pet with whiskers that says meow", "animal"], ["dog", "a pet that wags its tail and says woof", "animal"], ["fish", "it swims in the water and has fins", "animal swim"],
+  ["bird", "it has feathers and wings, and it can fly", "animal fly"], ["duck", "a bird that swims in ponds and says quack", "animal fly swim"],
+  ["sun", "it shines in the sky in the day and keeps us warm", "sky"], ["moon", "you see it glowing in the night sky", "sky"], ["star", "it twinkles in the night sky", "sky"],
+  ["tree", "it is tall, with a brown trunk and green leaves", "nature"], ["flower", "it grows in the garden, with pretty petals that smell nice", "nature"],
+  ["car", "it has four wheels and drives on the road", "wheels"], ["bus", "a big vehicle with wheels that carries lots of people", "wheels"], ["boat", "it floats on the water", "swim"],
+  ["heart", "a shape that means love", "shape"]
+];
+var PICTURE_GROUPS = { eat: "Which one can you eat?", animal: "Which one is an animal?", fly: "Which one can fly?", wear: "Which one do you wear?", sky: "Which one is in the sky?", wheels: "Which one has wheels?", swim: "Which one goes in the water?", toy: "Which one is a toy?" };
+function pictureWord(w) { return PICTURE_WORDS.find(x => x[0] === w); }
+function aWord(w) { return (/^[aeiou]/.test(w) ? "an " : "a ") + w; }
+function picturePages() {
+  return PICTURE_WORDS.map(e => ({ title: cap(e[0]), pic: { kind: "thing", value: e[0] }, lines: [
+    { who: "button", text: cap(e[0]) + "." }, { who: "button", text: cap(aWord(e[0])) + " is " + e[1] + "." }, { who: "button", text: "Say it with me: " + e[0] + "! " + spellOut(e[0]) + "." }] }));
+}
+// Hear a word and choose its picture. Every choice button shows a picture.
+function genFindPicture(rng, lv) {
+  const pool = lv === 0 ? PICTURE_WORDS.slice(0, 20) : PICTURE_WORDS, e = pick(rng, pool);
+  return choiceQ(rng, "Find the " + e[0] + ".", e[0], pool.map(x => x[0]), { count: lv === 0 ? 3 : 4, pics: true, explain: cap(aWord(e[0])) + " is " + e[1] + "." });
+}
+// A riddle: what is it? The picture shows the answer for sighted players.
+function genPictureRiddle(rng, lv) {
+  if (lv >= 1 && rng() < 0.5) {
+    const g = pick(rng, Object.keys(PICTURE_GROUPS)), yes = PICTURE_WORDS.filter(x => x[2].split(" ").indexOf(g) >= 0), no = PICTURE_WORDS.filter(x => x[2].split(" ").indexOf(g) < 0);
+    const right = pick(rng, yes);
+    return choiceQ(rng, PICTURE_GROUPS[g], right[0], no.map(x => x[0]), { count: lv === 1 ? 3 : 4, pics: true, explain: cap(aWord(right[0])) + " is " + right[1] + "." });
+  }
+  const e = pick(rng, PICTURE_WORDS);
+  return choiceQ(rng, "What is it? It is " + e[1] + ".", e[0], PICTURE_WORDS.map(x => x[0]), { count: lv === 0 ? 3 : 4, pics: true, pic: { kind: "thing", value: e[0] } });
+}
+
 // ---- True or False (Pinocchio). Answer T for true or F for false. ----------------------
 function tfQ(statement, isTrue, explain, extra) {
   const q = { ask: "True or false? " + statement, choices: ["True", "False"], answer: isTrue ? 0 : 1, tf: true };
@@ -580,8 +680,9 @@ function toddlerize(rng, q) {
   return q;
 }
 function makeQuestion(act, round) {
+  if (act.adult) return act.gen(round.rng, 3);
   if (round.level === 0) return toddlerize(round.rng, act.baby ? act.baby(round.rng) : act.gen(round.rng, 0));
-  return act.gen(round.rng, round.level - 1);
+  return act.gen(round.rng, Math.min(3, round.level - 1));
 }
 
 // ---- Subjects and activities -----------------------------------------------------------------
@@ -632,6 +733,19 @@ var SUBJECTS = [
   { id: "truth", title: "True or False", teacher: "pinocchio", music: "puppet", activities: [
     { id: "tf", title: "T or F Quick Facts", type: "quiz", gen: genTrueFalse, baby: rng => genTrueFalse(rng, -1) },
     { id: "truth", title: "Pinocchio's Tall Tales", type: "quiz", gen: tallTale, baby: rng => tallTale(rng, 0) }] },
+  { id: "words4kids", title: "Picture Words", teacher: "button", music: "pairs", activities: [
+    { id: "learn", title: "Learn Picture Words", type: "pages", pages: picturePages },
+    { id: "find", title: "Find the Picture", type: "quiz", gen: genFindPicture },
+    { id: "riddle", title: "What Is It?", type: "quiz", gen: genPictureRiddle }] },
+  { id: "college", title: "College and Adult Learning", teacher: "hoot", music: "campus", activities: [
+    { id: "vocab", title: "College Vocabulary", type: "quiz", gen: collegeQ("vocab"), adult: true },
+    { id: "roots", title: "Word Roots", type: "quiz", gen: collegeQ("roots"), adult: true },
+    { id: "money", title: "Money Smarts", type: "quiz", gen: collegeQ("money"), adult: true },
+    { id: "study", title: "Study Skills and College Life", type: "quiz", gen: collegeQ("study"), adult: true },
+    { id: "science", title: "Science and Psychology", type: "quiz", gen: collegeQ("science"), adult: true },
+    { id: "history", title: "History and Government", type: "quiz", gen: collegeQ("history"), adult: true },
+    { id: "stats", title: "Statistics and Logic", type: "quiz", gen: genStats, adult: true },
+    { id: "writing", title: "Literature and Writing", type: "quiz", gen: collegeQ("writing"), adult: true }] },
   { id: "review", title: "Whirlwind Review", teacher: "zuzu", music: "whirl", activities: [
     { id: "spin", title: "Spin the Whirlwind", type: "review" }] }
 ];
@@ -652,8 +766,8 @@ var PAIR_SETS = {
   words: { title: "Words", match: "same", items: ["cat", "sun", "frog", "star", "cake", "boat", "moon", "fish", "tree", "duck", "kite", "bus"] },
   numbers: { title: "Numbers", match: "pair", items: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => [String(n), numberWord(n)]), sayA: n => "the number " + n, sayB: w => "the word " + w + ", spelled " + spellOut(w) }
 };
-var PAIR_COUNT = [3, 4, 6, 8, 10];
-// lv is the player's level, 0 (ages 1 to 2) to 4 (grown-ups).
+var PAIR_COUNT = [3, 4, 6, 8, 10, 10];
+// lv is the player's level, 0 (ages 1 to 2) to 5 (college and adult).
 function newPairs(setId, lv, rng) {
   const set = PAIR_SETS[setId];
   let setUse = set;
@@ -723,7 +837,7 @@ function nextQuestion(round) {
   const sub = findSubject(round.sub), act = findActivity(round.sub, round.act);
   let q;
   if (round.review) {
-    const pa = pick(round.rng, reviewPool().filter(p => !p[1].gen.name || p[1].id !== "music"));
+    const pa = pick(round.rng, reviewPool().filter(p => p[1].id !== "music" && (!p[1].adult || round.level >= 4)));
     q = makeQuestion(pa[1], round); q.from = pa[0].teacher;
   } else if (round.list) {
     const e = round.list[round.n];
@@ -799,8 +913,10 @@ screen talks to you. You can turn the voice off in Settings.
 
 LEVELS
 Baby and Toddler (ages 1 to 2), Little Learner (ages 3 to 5), Kid (6 to 8),
-Big Kid (9 to 12) and Grown-up (13 and up). Baby and Toddler always has two
-big choices. Pick your level in Settings. You can change it any time.
+Big Kid (9 to 12), Teen (13 to 17) and College and Adult (18 and up). Baby and
+Toddler always has two big choices. College and Adult Learning, with Professor
+Hoot, has college vocabulary, word roots, money, study skills, science,
+history, statistics and writing, for teens and grown-ups. Pick your level in Settings. You can change it any time.
 
 KEYS (WITH A KEYBOARD)
 Tab and the arrow keys move. Enter or Space presses a button.
@@ -825,7 +941,7 @@ Sign in to save your stars, stickers, level and settings.
 THE TEACHERS
 New cartoon friends made for this game: Biscuit the Mystery Pup, Patch and
 Button the rag dolls, Pip the Songbird, Jasper Jackrabbit, Hubert Bumbleton
-the hunter and Zuzu the Whirlwind Wombat.
+the hunter, Zuzu the Whirlwind Wombat and Professor Hoot the Owl.
 Classic characters from old public domain books: Mother Goose, Peter Rabbit,
 Alice and the White Rabbit, Dorothy, the Scarecrow and the Tin Man, and Pinocchio.
 

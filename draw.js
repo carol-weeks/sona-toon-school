@@ -55,6 +55,10 @@ var PORTRAITS = {
     p.rect(x - 32 * s, y - 32 * s, 64 * s, 62 * s, tin); for (const d of [-1, 1]) { p.circle(x + d * 28 * s, y - 26 * s, 2.5 * s, dark); p.circle(x + d * 28 * s, y + 24 * s, 2.5 * s, dark); }
     eyes(p, x, y - 10 * s, s, 12); p.poly([[x - 3 * s, y], [x + 3 * s, y], [x, y + 9 * s]], dark); smile(p, x, y + 14 * s, s, 9);
     p.rect(x - 24 * s, y + 30 * s, 48 * s, 22 * s, tin); p.circle(x - 4 * s, y + 38 * s, 5 * s, [0.9, 0.15, 0.25]); p.circle(x + 4 * s, y + 38 * s, 5 * s, [0.9, 0.15, 0.25]); p.poly([[x - 9 * s, y + 39 * s], [x + 9 * s, y + 39 * s], [x, y + 49 * s]], [0.9, 0.15, 0.25]); },
+  hoot: (p, x, y, s) => { const c = CAST.hoot.color; p.circle(x, y + 6 * s, 40 * s, c); p.circle(x, y + 22 * s, 24 * s, [0.85, 0.75, 0.55]);
+    for (const d of [-1, 1]) { p.poly([[x + d * 18 * s, y - 28 * s], [x + d * 34 * s, y - 44 * s], [x + d * 34 * s, y - 20 * s]], c); p.circle(x + d * 15 * s, y - 4 * s, 15 * s, [0.98, 0.92, 0.75]); p.circle(x + d * 15 * s, y - 4 * s, 7 * s, BLACK); p.circle(x + d * 13 * s, y - 6 * s, 2.5 * s, WHITE); p.ring(x + d * 15 * s, y - 4 * s, 16 * s, [0.2, 0.2, 0.25], 2.5 * s); }
+    p.line(x - 1 * s, y - 4 * s, x + 1 * s, y - 4 * s, [0.2, 0.2, 0.25], 2.5 * s); p.poly([[x - 6 * s, y + 8 * s], [x + 6 * s, y + 8 * s], [x, y + 18 * s]], [1, 0.65, 0.1]);
+    p.poly([[x - 40 * s, y - 36 * s], [x, y - 50 * s], [x + 40 * s, y - 36 * s], [x, y - 22 * s]], BLACK); p.rect(x - 16 * s, y - 36 * s, 32 * s, 10 * s, BLACK); p.line(x + 30 * s, y - 38 * s, x + 36 * s, y - 14 * s, [1, 0.8, 0.1], 2.5 * s); p.circle(x + 36 * s, y - 12 * s, 4 * s, [1, 0.8, 0.1]); },
   pinocchio: (p, x, y, s) => { const c = CAST.pinocchio.color; p.circle(x, y, 34 * s, c); p.rect(x + 20 * s, y + 2 * s, 38 * s, 7 * s, [0.8, 0.55, 0.3]); p.rect(x - 34 * s, y - 40 * s, 68 * s, 16 * s, [0.9, 0.2, 0.2]); p.circle(x, y - 40 * s, 22 * s, [0.9, 0.2, 0.2]);
     eyes(p, x, y - 6 * s, s, 12); smile(p, x, y + 16 * s, s, 9); p.circle(x - 22 * s, y + 10 * s, 6 * s, [1, 0.5, 0.45]); p.rect(x - 30 * s, y + 32 * s, 60 * s, 20 * s, [0.95, 0.85, 0.2]); p.rect(x - 10 * s, y + 32 * s, 20 * s, 8 * s, [0.2, 0.3, 0.8]); }
 };
@@ -72,7 +76,7 @@ function drawShape(p, name, x, y, r, c) {
   else if (name === "heart") { p.circle(x - r * 0.45, y - r * 0.2, r * 0.5, c); p.circle(x + r * 0.45, y - r * 0.2, r * 0.5, c); p.poly([[x - r * 0.93, y - r * 0.05], [x + r * 0.93, y - r * 0.05], [x, y + r * 0.95]], c); }
 }
 function drawThing(p, thing, x, y, r) {
-  const t = thing.replace(/s$/, "");
+  const t = thing === "bus" ? thing : thing.replace(/s$/, "");
   if (t === "carrot") { p.poly([[x - r * 0.4, y - r * 0.6], [x + r * 0.4, y - r * 0.6], [x, y + r]], [1, 0.55, 0.1]); p.line(x, y - r * 0.6, x, y - r, [0.2, 0.7, 0.2], r * 0.25); }
   else if (t === "apple") { p.circle(x, y, r * 0.8, [0.9, 0.15, 0.15]); p.line(x, y - r * 0.7, x + r * 0.2, y - r, [0.4, 0.25, 0.1], r * 0.15); }
   else if (t === "star") drawShape(p, "star", x, y, r * 0.9, [1, 0.8, 0.1]);
@@ -80,7 +84,51 @@ function drawThing(p, thing, x, y, r) {
   else if (t === "cookie") { p.circle(x, y, r * 0.8, [0.8, 0.6, 0.3]); for (let i = 0; i < 4; i++) p.circle(x + Math.cos(i * 1.7) * r * 0.4, y + Math.sin(i * 1.7) * r * 0.4, r * 0.12, [0.3, 0.15, 0.05]); }
   else if (t === "duck") { p.circle(x, y + r * 0.2, r * 0.6, [1, 0.85, 0.1]); p.circle(x + r * 0.35, y - r * 0.4, r * 0.35, [1, 0.85, 0.1]); p.poly([[x + r * 0.6, y - r * 0.45], [x + r, y - r * 0.35], [x + r * 0.6, y - r * 0.25]], [1, 0.5, 0.1]); }
   else if (t === "button") { p.circle(x, y, r * 0.7, [0.3, 0.5, 0.9]); for (const d of [-1, 1]) for (const e of [-1, 1]) p.circle(x + d * r * 0.2, y + e * r * 0.2, r * 0.1, WHITE); }
+  else if (PICS[t]) PICS[t](p, x, y, r);
   else { p.circle(x, y + r * 0.2, r * 0.6, [0.6, 0.4, 0.2]); p.rect(x - r * 0.6, y - r * 0.5, r * 1.2, r * 0.4, [0.4, 0.25, 0.1]); }
+}
+// Pictures for Picture Words. Each is centered at x, y, about 2*r across.
+var PICS = {
+  banana: (p, x, y, r) => { crescent(p, x, y - r * 0.1, r * 0.8, [1, 0.85, 0.15], Math.PI / 2); p.line(x + r * 0.55, y - r * 0.55, x + r * 0.7, y - r * 0.75, [0.45, 0.3, 0.1], r * 0.12); },
+  cake: (p, x, y, r) => { p.rect(x - r * 0.8, y - r * 0.1, r * 1.6, r * 0.8, [0.95, 0.75, 0.55]); p.rect(x - r * 0.8, y - r * 0.25, r * 1.6, r * 0.25, [1, 0.6, 0.75]); for (const d of [-0.4, 0, 0.4]) { p.rect(x + d * r - r * 0.05, y - r * 0.65, r * 0.1, r * 0.4, [0.4, 0.6, 1]); p.circle(x + d * r, y - r * 0.75, r * 0.08, [1, 0.6, 0.1]); } },
+  egg: (p, x, y, r) => { const c = [0.93, 0.8, 0.62], e = [0.65, 0.5, 0.35]; p.circle(x, y + r * 0.15, r * 0.6, e); p.circle(x, y - r * 0.2, r * 0.5, e); p.circle(x, y + r * 0.15, r * 0.55, c); p.circle(x, y - r * 0.2, r * 0.45, c); p.circle(x - r * 0.15, y - r * 0.3, r * 0.1, [0.98, 0.93, 0.85]); },
+  cup: (p, x, y, r) => { p.poly([[x - r * 0.6, y - r * 0.6], [x + r * 0.5, y - r * 0.6], [x + r * 0.4, y + r * 0.7], [x - r * 0.5, y + r * 0.7]], [0.3, 0.6, 0.9]); p.ring(x + r * 0.6, y, r * 0.3, [0.3, 0.6, 0.9], r * 0.12); },
+  book: (p, x, y, r) => { p.rect(x - r * 0.9, y - r * 0.6, r * 0.88, r * 1.2, [0.95, 0.95, 0.9]); p.rect(x + r * 0.02, y - r * 0.6, r * 0.88, r * 1.2, [0.95, 0.95, 0.9]); p.line(x, y - r * 0.6, x, y + r * 0.6, [0.6, 0.3, 0.2], r * 0.08);
+    for (let i = 0; i < 4; i++) for (const d of [-1, 1]) p.line(x + d * r * 0.15, y - r * 0.35 + i * r * 0.25, x + d * r * 0.75, y - r * 0.35 + i * r * 0.25, [0.6, 0.6, 0.7], 1.5); },
+  house: (p, x, y, r) => { p.rect(x - r * 0.7, y - r * 0.1, r * 1.4, r * 0.9, [0.95, 0.8, 0.5]); p.poly([[x - r * 0.9, y - r * 0.1], [x, y - r * 0.9], [x + r * 0.9, y - r * 0.1]], [0.8, 0.25, 0.2]); p.rect(x - r * 0.15, y + r * 0.3, r * 0.3, r * 0.5, [0.5, 0.3, 0.15]); p.rect(x + r * 0.3, y + r * 0.05, r * 0.25, r * 0.25, [0.6, 0.85, 1]); },
+  ball: (p, x, y, r) => { p.circle(x, y, r * 0.75, [0.95, 0.25, 0.3]); p.line(x - r * 0.75, y, x + r * 0.75, y, WHITE, r * 0.12); p.circle(x - r * 0.25, y - r * 0.3, r * 0.12, WHITE); },
+  kite: (p, x, y, r) => { p.poly([[x, y - r * 0.9], [x + r * 0.55, y - r * 0.1], [x, y + r * 0.5], [x - r * 0.55, y - r * 0.1]], [0.6, 0.3, 0.9]); p.line(x, y + r * 0.5, x - r * 0.3, y + r * 0.95, INK, 1.5); for (const k of [0.65, 0.85]) p.circle(x - r * 0.15 - k * r * 0.1, y + k * r, r * 0.07, [1, 0.8, 0.1]); },
+  hat: (p, x, y, r) => { p.rect(x - r * 0.9, y + r * 0.2, r * 1.8, r * 0.2, [0.2, 0.3, 0.6]); p.rect(x - r * 0.5, y - r * 0.6, r, r * 0.85, [0.2, 0.3, 0.6]); p.rect(x - r * 0.5, y + r * 0.02, r, r * 0.15, [0.95, 0.75, 0.2]); },
+  shoe: (p, x, y, r) => { p.poly([[x - r * 0.8, y - r * 0.3], [x - r * 0.2, y - r * 0.3], [x - r * 0.1, y], [x + r * 0.7, y + r * 0.15], [x + r * 0.85, y + r * 0.45], [x - r * 0.8, y + r * 0.45]], [0.85, 0.3, 0.2]); p.rect(x - r * 0.85, y + r * 0.45, r * 1.75, r * 0.12, [0.25, 0.2, 0.2]); },
+  umbrella: (p, x, y, r) => { p.poly([[x - r * 0.9, y - r * 0.1], [x - r * 0.6, y - r * 0.6], [x, y - r * 0.85], [x + r * 0.6, y - r * 0.6], [x + r * 0.9, y - r * 0.1]], [0.2, 0.6, 0.9]); p.line(x, y - r * 0.1, x, y + r * 0.7, INK, r * 0.08); p.line(x, y + r * 0.7, x - r * 0.2, y + r * 0.7, INK, r * 0.08); },
+  cat: (p, x, y, r) => { const c = [0.95, 0.6, 0.25]; for (const d of [-1, 1]) p.poly([[x + d * r * 0.15, y - r * 0.5], [x + d * r * 0.6, y - r * 0.85], [x + d * r * 0.65, y - r * 0.25]], c); p.circle(x, y, r * 0.65, c);
+    for (const d of [-1, 1]) { p.circle(x + d * r * 0.25, y - r * 0.1, r * 0.1, [0.2, 0.6, 0.2]); p.line(x + d * r * 0.2, y + r * 0.2, x + d * r * 0.85, y + r * 0.1, INK, 1.2); } p.circle(x, y + r * 0.12, r * 0.07, PINK); },
+  dog: (p, x, y, r) => { const c = [0.75, 0.55, 0.35]; for (const d of [-1, 1]) p.circle(x + d * r * 0.6, y, r * 0.3, [0.5, 0.33, 0.2]); p.circle(x, y, r * 0.6, c); p.circle(x, y + r * 0.25, r * 0.3, [0.95, 0.88, 0.75]);
+    for (const d of [-1, 1]) p.circle(x + d * r * 0.22, y - r * 0.15, r * 0.08, BLACK); p.circle(x, y + r * 0.15, r * 0.1, BLACK); },
+  fish: (p, x, y, r) => { p.circle(x - r * 0.1, y, r * 0.5, [1, 0.55, 0.2]); p.circle(x + r * 0.15, y, r * 0.4, [1, 0.55, 0.2]); p.poly([[x - r * 0.5, y], [x - r * 0.95, y - r * 0.4], [x - r * 0.95, y + r * 0.4]], [1, 0.45, 0.1]); p.circle(x + r * 0.3, y - r * 0.1, r * 0.08, BLACK); },
+  bird: (p, x, y, r) => { p.circle(x, y, r * 0.5, [0.3, 0.55, 0.95]); p.circle(x + r * 0.4, y - r * 0.35, r * 0.3, [0.3, 0.55, 0.95]); p.poly([[x + r * 0.65, y - r * 0.4], [x + r * 0.95, y - r * 0.3], [x + r * 0.65, y - r * 0.22]], [1, 0.6, 0.1]);
+    p.poly([[x - r * 0.2, y - r * 0.1], [x - r * 0.9, y - r * 0.6], [x + r * 0.1, y + r * 0.15]], [0.2, 0.4, 0.8]); p.circle(x + r * 0.48, y - r * 0.42, r * 0.06, BLACK); },
+  sun: (p, x, y, r) => { for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; p.line(x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.55, x + Math.cos(a) * r * 0.9, y + Math.sin(a) * r * 0.9, [1, 0.75, 0.1], r * 0.08); } p.circle(x, y, r * 0.5, [1, 0.85, 0.15]); },
+  moon: (p, x, y, r) => { crescent(p, x, y, r * 0.75, [1, 0.88, 0.3], Math.PI); for (const st of [[0.5, -0.5], [0.7, 0.3]]) drawShape(p, "star", x + st[0] * r, y + st[1] * r, r * 0.12, [1, 0.85, 0.2]); },
+  tree: (p, x, y, r) => { p.rect(x - r * 0.12, y, r * 0.24, r * 0.9, [0.5, 0.32, 0.15]); p.circle(x, y - r * 0.25, r * 0.55, [0.2, 0.65, 0.25]); p.circle(x - r * 0.35, y, r * 0.35, [0.2, 0.65, 0.25]); p.circle(x + r * 0.35, y, r * 0.35, [0.2, 0.65, 0.25]); },
+  flower: (p, x, y, r) => { p.line(x, y, x, y + r * 0.95, [0.2, 0.6, 0.2], r * 0.08); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; p.circle(x + Math.cos(a) * r * 0.3, y - r * 0.2 + Math.sin(a) * r * 0.3, r * 0.2, [0.95, 0.4, 0.7]); } p.circle(x, y - r * 0.2, r * 0.17, [1, 0.85, 0.15]); },
+  car: (p, x, y, r) => { p.rect(x - r * 0.9, y - r * 0.1, r * 1.8, r * 0.45, [0.9, 0.2, 0.2]); p.poly([[x - r * 0.5, y - r * 0.1], [x - r * 0.3, y - r * 0.5], [x + r * 0.35, y - r * 0.5], [x + r * 0.55, y - r * 0.1]], [0.9, 0.2, 0.2]);
+    p.rect(x - r * 0.25, y - r * 0.42, r * 0.5, r * 0.28, [0.7, 0.9, 1]); for (const d of [-0.5, 0.5]) { p.circle(x + d * r, y + r * 0.38, r * 0.2, BLACK); p.circle(x + d * r, y + r * 0.38, r * 0.08, [0.7, 0.7, 0.7]); } },
+  bus: (p, x, y, r) => { p.rect(x - r * 0.95, y - r * 0.5, r * 1.9, r * 0.9, [1, 0.8, 0.1]); for (let i = 0; i < 4; i++) p.rect(x - r * 0.85 + i * r * 0.42, y - r * 0.38, r * 0.32, r * 0.3, [0.7, 0.9, 1]); for (const d of [-0.6, 0.6]) p.circle(x + d * r, y + r * 0.45, r * 0.18, BLACK); },
+  boat: (p, x, y, r) => { p.poly([[x - r * 0.9, y + r * 0.2], [x + r * 0.9, y + r * 0.2], [x + r * 0.6, y + r * 0.6], [x - r * 0.6, y + r * 0.6]], [0.6, 0.35, 0.2]); p.line(x, y + r * 0.2, x, y - r * 0.8, INK, r * 0.06); p.poly([[x + r * 0.05, y - r * 0.75], [x + r * 0.65, y + r * 0.1], [x + r * 0.05, y + r * 0.1]], WHITE); p.rect(x - r, y + r * 0.6, r * 2, r * 0.15, [0.3, 0.6, 0.95]); },
+  heart: (p, x, y, r) => drawShape(p, "heart", x, y, r * 0.85, [0.92, 0.2, 0.35])
+};
+// A crescent (moon or banana): an outer arc and an inner arc, turned by rot.
+function crescent(p, x, y, R, c, rot) {
+  const pts = [];
+  for (let i = 0; i <= 16; i++) { const a = rot - Math.PI / 2 + i * Math.PI / 16; pts.push([x + Math.cos(a) * R, y + Math.sin(a) * R]); }
+  for (let i = 16; i >= 0; i--) { const a = rot - Math.PI / 2 + i * Math.PI / 16; pts.push([x + Math.cos(a) * R * 0.45 + Math.cos(rot) * -R * 0.05, y + Math.sin(a) * R * 0.85]); }
+  p.poly(pts, c);
+}
+// One picture word on its own, for answer buttons.
+function drawWordPic(p, word, w, h, contrast) {
+  p.rect(0, 0, w, h, contrast ? BLACK : [1, 0.98, 0.9]);
+  drawThing(p, word, w / 2, h / 2, Math.min(w, h) * 0.42);
 }
 function drawPicture(p, pic, x, y, w, h) {
   if (!pic) return;
@@ -91,6 +139,7 @@ function drawPicture(p, pic, x, y, w, h) {
   else if (pic.kind === "sum") { const big = Math.max(pic.a, pic.b) > 6 || pic.op !== "+"; if (big) p.text(pic.a + " " + pic.op + " " + pic.b, cx, cy + m * 0.1, m * 0.24, [0.2, 0.25, 0.7], "center");
     else { const r = Math.min(w / ((pic.a + pic.b) * 2.2 + 4), h / 4); for (let i = 0; i < pic.a; i++) drawThing(p, "carrot", x + r * 1.5 + i * r * 2.1, cy, r); p.text("+", cx, cy + r * 0.5, r * 2, INK, "center"); for (let i = 0; i < pic.b; i++) drawThing(p, "carrot", x + w - r * 1.5 - i * r * 2.1, cy, r); } }
   else if (pic.kind === "two") { p.text(String(pic.a), x + w * 0.27, cy + m * 0.1, m * 0.28, [0.85, 0.3, 0.2], "center"); p.text(String(pic.b), x + w * 0.73, cy + m * 0.1, m * 0.28, [0.2, 0.4, 0.85], "center"); }
+  else if (pic.kind === "thing") { p.rect(x + 8, y + 8, w - 16, h - 16, [1, 1, 0.92]); drawThing(p, pic.value, cx, cy, m * 0.38); }
   else if (pic.kind === "shape") drawShape(p, pic.value, cx, cy, m * 0.36, [0.95, 0.45, 0.2]);
   else if (pic.kind === "rect") { const sc = Math.min((w - 40) / pic.w, (h - 50) / pic.h); p.rect(cx - pic.w * sc / 2, cy - pic.h * sc / 2, pic.w * sc, pic.h * sc, [0.5, 0.75, 0.95]); p.text(String(pic.w), cx, cy - pic.h * sc / 2 - 6, 18, INK, "center"); p.text(String(pic.h), cx + pic.w * sc / 2 + 14, cy + 6, 18, INK, "center"); }
   else if (pic.kind === "paint") { p.circle(cx - m * 0.22, cy, m * 0.18, COLORS[pic.a] || INK); p.text("+", cx, cy + m * 0.06, m * 0.2, INK, "center"); p.circle(cx + m * 0.22, cy, m * 0.18, COLORS[pic.b] || INK); }
