@@ -387,6 +387,12 @@ function startMusicClass(songIx) {
   const row2 = el("div", { cls: "row" }, [a.mode === "free" ? btn("Finish", () => mcAction("finish")) : null, btn("Back to menu", () => (a.mode === "song" ? songsPage() : subjectPage(s)))]);
   page("piano", a.mode === "song" ? MC_SONGS[songIx].title : a.title, [area, row, keys, row2], area, () => (a.mode === "song" ? songsPage() : subjectPage(s)));
   mc = g; mcDone = false;
+  // Tap any key to play it; slide a finger across the keys to play each one.
+  const cv = mcEls.canvas, fingers = new Map();
+  const keyAt = ev => { const r = cv.getBoundingClientRect(); return mc ? mcKeyAt(mc, ev.clientX - r.left, ev.clientY - r.top) : null; };
+  cv.addEventListener("pointerdown", ev => { ev.preventDefault(); try { cv.setPointerCapture(ev.pointerId); } catch (e) { /* not needed */ } const k = keyAt(ev); fingers.set(ev.pointerId, k); if (k) mcPress(k); });
+  cv.addEventListener("pointermove", ev => { if (!fingers.has(ev.pointerId)) return; const k = keyAt(ev); if (k && k !== fingers.get(ev.pointerId)) { fingers.set(ev.pointerId, k); mcPress(k); } });
+  for (const t of ["pointerup", "pointercancel", "pointerleave"]) cv.addEventListener(t, ev => fingers.delete(ev.pointerId));
   mcRun(mcStart(g)); mcAfter();
   mcTimer = setInterval(() => { if (mc) { mcTick(mc, 0.06); mcDrawNow(); } }, 60);
 }
