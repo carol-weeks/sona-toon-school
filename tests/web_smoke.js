@@ -45,6 +45,24 @@ app.whenReady().then(async () => {
           } else if (a.type === "pages") {
             for (let k = 0; k < 40 && !document.title.startsWith("All done"); k++) { const n = btns().find(b => b.textContent === "Next page" || b.textContent === "Finish"); n.click(); await tick(5); }
             ok(document.title.startsWith("All done"), "pages done " + a.id); pageSets++;
+          } else if (a.type === "arcade") {
+            ok(document.title.startsWith(a.title) && arc && arcBtns.length >= 2, "arcade " + a.id);
+            for (let k = 0; k < 40 && !arc.over; k++) {
+              const g = arc; let key = null;
+              if (g.id === "catch" && g.items && g.phase !== "after") { const it = g.items.find(i => i.right); key = it.lane < g.lane ? "ArrowLeft" : it.lane > g.lane ? "ArrowRight" : "ArrowDown"; }
+              if (g.id === "stones" && g.items && (g.phase === "ask" || g.phase === "go")) key = ["ArrowLeft", "ArrowUp", "ArrowRight"][g.items.find(i => i.right).lane];
+              if (g.id === "balloons" && g.items && (g.phase === "ask" || g.phase === "go")) arcBtns[g.items.findIndex(i => i.right)].click();
+              if (g.id === "spin" && g.phase === "play") key = g.q.answer === 0 ? "t" : "f";
+              if (g.id === "echo" && g.phase === "repeat") key = { left: "ArrowLeft", up: "ArrowUp", right: "ArrowRight", down: "ArrowDown" }[g.dirs[g.seq[g.input]]];
+              if (g.phase === "intro") arcAction("down");
+              if (key) document.dispatchEvent(new KeyboardEvent("keydown", { key: key, bubbles: true }));
+              await tick(120);
+            }
+            ok(arc && arc.right + (arc.best || 0) >= 1, "arcade played " + a.id + ": " + JSON.stringify({ right: arc && arc.right, phase: arc && arc.phase }));
+            ok(document.querySelector("#arc").width > 0, "arcade picture");
+            document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+            ok(!arc && document.title.startsWith(s.title), "escape leaves the arcade");
+            go("Back to the school menu"); continue;
           } else if (a.type === "stories") {
             for (const st of STORIES) {
               go(st.title);

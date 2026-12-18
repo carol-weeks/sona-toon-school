@@ -19,9 +19,9 @@ const HERE = GLib.path_get_dirname(System.programPath || System.programInvocatio
 const WWW = GLib.getenv("SONA_TOON_WWW") || GLib.build_filenamev([HERE, "..", "www"]);
 
 function readText(path) { const [, bytes] = GLib.file_get_contents(path); return new TextDecoder().decode(bytes); }
-const NS = (0, eval)(["school.js", "stories.js", "sounds.js", "draw.js"].map(f => readText(GLib.build_filenamev([WWW, f]))).join("\n;\n") +
+const NS = (0, eval)(["school.js", "stories.js", "sounds.js", "draw.js", "arcade.js"].map(f => readText(GLib.build_filenamev([WWW, f]))).join("\n;\n") +
   "\n;({ VERSION, LEVELS, CAST, SUBJECTS, STORIES, PAIR_SETS, makeRng, newRound, storyRound, nextQuestion, answerQuestion, roundStars, roundSummary, newPairs, flipCard, hideMiss, cardName, pairsStars," +
-  " newProgress, fixProgress, recordResult, progressText, findSubject, findActivity, teacherOf, SK, drawScene, drawWordPic, HELP_TEXT })");
+  " newProgress, fixProgress, recordResult, progressText, findSubject, findActivity, teacherOf, SK, drawScene, drawWordPic, HELP_TEXT, ARCADE, newArcade, arcadeStart, arcadeTick, arcadeKey, arcadeButtons, arcadeDraw, arcadeStatus })");
 const VERSION = NS.VERSION;
 // Tests set SONA_TOON_SILENT so the app never speaks or plays sound.
 const SILENT = !!GLib.getenv("SONA_TOON_SILENT");
@@ -124,7 +124,7 @@ function cairoPen(cr) {
   return {
     rect(x, y, w, h, c) { set(c); cr.rectangle(x, y, w, h); cr.fill(); },
     circle(x, y, r, c) { set(c); cr.arc(x, y, Math.max(0.5, r), 0, 2 * Math.PI); cr.fill(); },
-    ring(x, y, r, c, w) { set(c); cr.setLineWidth(w || 2); cr.arc(x, y, Math.max(0.5, r), 0, 2 * Math.PI); cr.stroke(); },
+    ring(x, y, r, c, w) { set(c); cr.setLineWidth(w || 2); cr.newSubPath(); cr.arc(x, y, Math.max(0.5, r), 0, 2 * Math.PI); cr.stroke(); },
     line(x1, y1, x2, y2, c, w) { set(c); cr.setLineWidth(w || 2); cr.setLineCap(Cairo.LineCap.ROUND); cr.moveTo(x1, y1); cr.lineTo(x2, y2); cr.stroke(); },
     poly(pts, c) { set(c); cr.moveTo(pts[0][0], pts[0][1]); for (const p of pts.slice(1)) cr.lineTo(p[0], p[1]); cr.closePath(); cr.fill(); },
     text(s, x, y, size, c, align) {
@@ -213,6 +213,9 @@ class Win {
     scroll.show_all();
     this.stack.set_visible_child_name(id);
     this.pageId = id;
+    // The arcade has its own big picture, so the scene at the top is hidden there.
+    this.area.set_visible(this.settings.pictures && id !== "arcade");
+    if (id !== "arcade") this.arc = null;
     this.win.set_title(title + " - " + NAME);
     if (focus) { this.quietFocus = true; focus.grab_focus(); this.quietFocus = false; }
     return box;
@@ -355,6 +358,7 @@ class Win {
     else if (a.type === "pairs") this.startPairs(s, a);
     else if (a.type === "pages") this.startPages(s, a, a.pages(), 0);
     else if (a.type === "stories") this.storiesPage(s, a);
+    else if (a.type === "arcade") this.startArcade(s, a);
   }
   // -- quizzes
   startQuiz(s, a, round) {
@@ -469,6 +473,46 @@ class Win {
       this.button("Back to the _subject", () => this.subjectPage(this.sub)),
       this.button("The school _menu", () => this.homePage())], again_b);
     this.say(text, true, teacher);
+  }
+  // -- the Learning Arcade
+  startArcade(s, a) {
+    this.sub = s; this.act = a; this.round = null; this.pairs = null;
+    const info = NS.ARCADE.find(x => x.id === a.game);
+    const g = NS.newArcade(a.game, this.settings.level, this.rng, { voice: this.settings.speech, rate: this.settings.rate / 165 });
+    this.audio.music(info.music);
+    const da = new Gtk.DrawingArea({ height_request: 380, hexpand: true });
+    da.connect("draw", (_w, cr) => { if (this.arc === g) NS.arcadeDraw(g, cairoPen(cr), da.get_allocated_width(), da.get_allocated_height(), this.settings.contrast); cr.$dispose(); return false; });
+    const box = new Gtk.Box({ spacing: 8, homogeneous: true });
+    // The game buttons stay in place; only their words change, so focus never jumps.
+    const btns = NS.arcadeButtons(g).map(d => { const b = new Gtk.Button({ label: d.label }); b.connect("clicked", () => this.arcAction(d.action)); this.name(b, d.label); box.pack_start(b, true, true, 0); return b; });
+    const row = new Gtk.Box({ spacing: 8 });
+    row.pack_start(this.button("_Repeat", () => this.arcAction("repeat"), "Key R"), false, false, 0);
+    row.pack_start(this.button("Sc_ore", () => this.arcAction("status"), "Key S"), false, false, 0);
+    row.pack_start(this.button("Back to _menu", () => this.subjectPage(s), "Key Escape"), false, false, 0);
+    this.page("arcade", info.title, [da, box, row], btns[0]);
+    this.arc = g; this.arcArea = da; this.arcBtns = btns; this.arcVer = g.btnVer; this.arcDone = false;
+    this.runEvents(NS.arcadeStart(g));
+    this.arcLast = GLib.get_monotonic_time();
+    if (!this.arcTimer) this.arcTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 50, () => this.arcTick());
+  }
+  arcTick() {
+    if (!this.arc) { this.arcTimer = 0; return false; }
+    const now = GLib.get_monotonic_time(), dt = Math.min(0.2, (now - this.arcLast) / 1e6); this.arcLast = now;
+    this.runEvents(NS.arcadeTick(this.arc, dt));
+    this.arcAfter();
+    return true;
+  }
+  arcAction(a) { if (!this.arc) return; this.runEvents(NS.arcadeKey(this.arc, a)); this.arcAfter(); }
+  runEvents(evs) { for (const e of evs) { if (e.sound) this.audio.play(e.sound, e.pan); if (e.say) this.say(e.say, e.urgent, e.who); } }
+  arcAfter() {
+    const g = this.arc; if (!g) return;
+    if (g.btnVer !== this.arcVer) { this.arcVer = g.btnVer; NS.arcadeButtons(g).forEach((d, i) => { const b = this.arcBtns[i]; if (b) { b.set_label(d.label); this.name(b, d.label); } }); }
+    this.arcArea.queue_draw();
+    if (g.over && !this.arcDone) {
+      this.arcDone = true;
+      const s = this.sub, a = this.act, news = NS.recordResult(this.progress(), "arcade/" + a.id, g.stars, a.teacher); this.persist();
+      GLib.timeout_add(GLib.PRIORITY_DEFAULT, 3500, () => { if (this.arc === g) this.celebrate(g.summary, g.stars, news, () => this.startArcade(s, a), a.teacher); return false; });
+    }
   }
   // -- matching pairs
   startPairs(s, a) {
@@ -620,6 +664,7 @@ class Win {
       this.speaker.stop();
       const id = this.pageId;
       if (id === "quiz" || id === "pairs") this.leaveRound();
+      else if (id === "arcade") this.subjectPage(this.sub);
       else if (id === "pages") { if (this.act && this.act.type === "stories") this.storiesPage(this.sub, this.act); else this.subjectPage(this.sub); }
       else if (id === "stories" || id === "done") this.subjectPage(this.sub);
       else if (id === "subject" || id === "settings" || id === "progress") this.homePage();
@@ -628,6 +673,11 @@ class Win {
       return true;
     }
     if (inEntry) return false;
+    if (this.pageId === "arcade" && this.arc) {
+      const map = { Left: "left", Right: "right", Up: "up", Down: "down", 1: "1", 2: "2", 3: "3", 4: "4", t: "t", T: "t", f: "f", F: "f", r: "repeat", R: "repeat", s: "status", S: "status" };
+      // Arrow keys play the game here instead of moving between buttons.
+      if (map[name]) { this.arcAction(map[name]); return true; }
+    }
     if (this.pageId === "quiz" && this.round) {
       const q = this.round.q;
       if (q.tf && !this.answered && (name === "t" || name === "T" || name === "f" || name === "F")) { this.answer(name.toLowerCase() === "t" ? 0 : 1); return true; }
@@ -647,8 +697,9 @@ function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function selfTest(w) {
   w.useProfile(null);
   const s = NS.SUBJECTS;
-  w.subjectPage(s[0]); w.startQuiz(s[0], s[0].activities[1]); w.answer(0); w.askNext("");
-  w.startQuiz(s[1], s[1].activities[1]);
+  const letters = NS.findSubject("letters"), reading = NS.findSubject("reading");
+  w.subjectPage(letters); w.startQuiz(letters, letters.activities[1]); w.answer(0); w.askNext("");
+  w.startQuiz(reading, reading.activities[1]);
   const tf = NS.findSubject("truth"); w.settings.level = 0; w.startQuiz(tf, tf.activities[0]);
   if (!(w.round.q.tf && w.choiceButtons.length === 2)) throw new Error("True or False needs T and F buttons");
   w.answer(w.round.q.answer); if (w.round.score !== 1) throw new Error("T or F answer not counted"); w.settings.level = 2;
@@ -656,11 +707,13 @@ function selfTest(w) {
   w.startPairs(pairsSub, pairsSub.activities[0]); w.flip(0); w.flip(1);
   w.startQuiz(manners, manners.activities[1]); w.answer(w.round.q.answer);
   w.startPairs(manners, manners.activities[3]); w.startPages(manners, manners.activities[2], manners.activities[2].pages(), 0);
-  w.startPages(s[0], s[0].activities[0], s[0].activities[0].pages(), 0);
+  w.startPages(letters, letters.activities[0], letters.activities[0].pages(), 0);
   const picw = NS.findSubject("words4kids"), college = NS.findSubject("college");
   w.startQuiz(picw, picw.activities[1]); if (!w.round.q.pics) throw new Error("Picture Words needs picture answers"); w.answer(w.round.q.answer);
   w.startPages(picw, picw.activities[0], picw.activities[0].pages(), 0);
   w.settings.level = 5; w.startQuiz(college, college.activities[0]); w.answer(w.round.q.answer); w.startQuiz(college, college.activities[6]); w.settings.level = 2;
+  const arcade = NS.findSubject("arcade");
+  for (const a of arcade.activities) { w.startArcade(arcade, a); for (let k = 0; k < 30; k++) w.arcTick(); for (const key of ["left", "right", "up", "down", "1", "t", "status", "repeat"]) w.arcAction(key); if (!w.arc) throw new Error("arcade stopped " + a.id); }
   const stories = NS.findSubject("stories"); w.storiesPage(stories, stories.activities[0]);
   w.progressPage(); w.settingsPage(); w.helpPage(() => {}); w.signInPage(); w.newProfilePage();
   print("SELFTEST OK " + NS.SUBJECTS.length + " subjects");

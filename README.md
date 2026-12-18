@@ -10,6 +10,14 @@ Settings, or with F3 and F4.
 
 ## The subjects and teachers
 
+- Learning Arcade, with Zuzu: five original learning games that fit every
+  level, from toddlers to college and adults. Answer Catch (move your basket
+  under the falling right answer), Balloon Pop (pop the right balloon before it
+  floats away), Stepping Stones (jump across the river on the right answers),
+  True or False Speed Spin (T or F against the clock) and Pip's Echo (play back
+  a growing tune of notes from left, up, right and down). Sounds come from the
+  left or right to show where things are; every game also has buttons. Toddler
+  games have no timers.
 - Letters and Sounds, with Pip the Songbird. Learn the ABCs, Find the Letter,
   Letter Sounds, ABC Order, and Pip's Music Ears (count beats, high or low).
 - Reading and Spelling, with Biscuit the Mystery Pup. Mystery Words, Spelling
@@ -69,6 +77,8 @@ level and settings are saved. Choose Continue to go back where you left off.
 - 1 to 9 choose an answer. R repeats the question. L plays the sounds again.
   N goes to the next question. Escape goes back.
 - In True or False, T answers true and F answers false.
+- In the Learning Arcade: arrow keys move or jump, 1 to 4 pop balloons, T and F
+  answer, S tells your score, R repeats.
 - F1 opens help. F2 turns the voice on or off. F3 turns sound effects on or off.
   F4 turns music on or off.
 
