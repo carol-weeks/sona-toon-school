@@ -2,7 +2,7 @@
 // Sona Toon School for Linux: GTK 3, run with GJS.
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 // Cartoon teachers teach letters, reading, math, stories and more, for blind and
-// sighted players from little kids to grown-ups. The lessons, sounds and
+// sighted players, ages 1 to 38. The lessons, sounds and
 // pictures are shared with the phone and Windows app (in ../www).
 imports.gi.versions.Gtk = "3.0";
 imports.gi.versions.Gdk = "3.0";

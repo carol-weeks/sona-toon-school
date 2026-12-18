@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Sona Toon School: the Learning Arcade. Five original learning games for blind
-// and sighted players, from toddlers to adults. Copyright (C) 2026 Carol and Josh (jhdrummer3).
+// and sighted players, ages 1 to 38. Copyright (C) 2026 Carol and Josh (jhdrummer3).
 // Each game is a little machine: arcadeTick(g, seconds) and arcadeKey(g, action)
 // return events ({say, who, urgent, sound, pan}) that the app speaks and plays.
 // arcadeButtons(g) lists the on-screen buttons; arcadeDraw(g, pen, w, h) draws it.

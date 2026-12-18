@@ -1,7 +1,7 @@
 # Sona Toon School
 
 A learning game where cartoon teachers help you learn. It is made for blind and
-sighted players, from age 1 to grown-ups.
+sighted players, ages 1 to 38.
 
 Every screen talks: instructions, questions, answers and stories are all read
 aloud, and each teacher has a voice of their own. You can turn the voice off in
@@ -11,7 +11,7 @@ Settings, or with F3 and F4.
 ## The subjects and teachers
 
 - Learning Arcade, with Zuzu: five original learning games that fit every
-  level, from toddlers to college and adults. Answer Catch (move your basket
+  level, from toddlers to college students and adults up to 38. Answer Catch (move your basket
   under the falling right answer), Balloon Pop (pop the right balloon before it
   floats away), Stepping Stones (jump across the river on the right answers),
   True or False Speed Spin (T or F against the clock) and Pip's Echo (play back
@@ -50,7 +50,7 @@ Settings, or with F3 and F4.
 
 There are six levels: Baby and Toddler (ages 1 to 2), Little Learner (ages 3
 to 5), Kid (6 to 8), Big Kid (9 to 12), Teen (13 to 17) and College and Adult
-(18 and up). Every activity
+(18 to 38). Every activity
 changes with the level. Baby and Toddler always has two big choices, with
 animal sounds, counting to 3, day and night, and simple true or false.
 

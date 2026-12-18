@@ -88,6 +88,6 @@ const t0 = Date.now();
 for (const n of A.MUSIC_NAMES) { const b = A.makeMusic(n); let peak = 0; for (const v of b.r) peak = Math.max(peak, Math.abs(v)); if (peak < 0.05) bad("silent tune " + n); }
 const w = A.wavBytes(A.makeSound("right")); const v = new DataView(w.buffer);
 if (v.getUint16(22, true) !== 2 || v.getUint32(24, true) !== 48000 || v.getUint16(34, true) !== 24) bad("wav format");
-if (A.LEVELS.length !== 6 || !/18 and up/.test(A.LEVELS[5].ages) || !/1 to 2/.test(A.LEVELS[0].ages)) bad("levels");
+if (A.LEVELS.length !== 6 || !/18 to 38/.test(A.LEVELS[5].ages) || !/1 to 2/.test(A.LEVELS[0].ages)) bad("levels");
 console.log(arcadeRuns + " arcade games played, " + tfCount + " true or false, " + count + " questions checked, " + A.SOUND_NAMES.length + " sounds, " + A.MUSIC_NAMES.length + " tunes (tunes took " + (Date.now() - t0) + " ms). " + (fails ? fails + " problems." : "All good."));
 process.exit(fails ? 1 : 0);
