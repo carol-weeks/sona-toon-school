@@ -7,7 +7,7 @@
 // L. Frank Baum, Carlo Collodi, Mother Goose). No company's cartoon characters
 // are used.
 "use strict";
-var VERSION = "1.4.0";
+var VERSION = "1.4.1";
 
 // Level 0 is for babies and toddlers: two big choices and very simple ideas.
 // The other levels use the lesson makers below, which count their own levels
@@ -18,7 +18,7 @@ var LEVELS = [
   { name: "Kid", ages: "ages 6 to 8" },
   { name: "Big Kid", ages: "ages 9 to 12" },
   { name: "Teen", ages: "ages 13 to 17" },
-  { name: "College and Adult", ages: "ages 18 and up" }
+  { name: "College and Adult", ages: "ages 18 to 38" }
 ];
 
 // pitch: -100 deep to 100 high. rate: times normal speed. color: main paint.
@@ -913,13 +913,15 @@ function progressText(p, lv) {
 
 var HELP_TEXT = `HOW TO USE SONA TOON SCHOOL
 
+For ages 1 to 38.
+
 Cartoon teachers help you learn letters, reading, spelling, math, stories,
 rhymes, shapes, telling time, nature, words, maps, puzzles and more. Every
 screen talks to you. You can turn the voice off in Settings.
 
 LEVELS
 Baby and Toddler (ages 1 to 2), Little Learner (ages 3 to 5), Kid (6 to 8),
-Big Kid (9 to 12), Teen (13 to 17) and College and Adult (18 and up). Baby and
+Big Kid (9 to 12), Teen (13 to 17) and College and Adult (18 to 38). Baby and
 Toddler always has two big choices. College and Adult Learning, with Professor
 Hoot, has college vocabulary, word roots, money, study skills, science,
 history, statistics and writing, for teens and grown-ups. Pick your level in Settings. You can change it any time.
